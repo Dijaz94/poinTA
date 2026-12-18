@@ -189,28 +189,25 @@ function formatCardIndex(sectionCode: string, idx: number): string {
 
 <template>
   <div class="space-y-6">
-    <!-- Cabecera de Sección Two-Tone + Filtro Rápido de Recursos -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[var(--atelier-border)]">
-      <div class="max-w-2xl">
-        <span class="atelier-tag text-muted block mb-1.5">
+    <!-- Cabecera Protagonista de Sección + Buscador -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-strong">
+      <div class="space-y-1">
+        <div class="font-mono text-[11px] text-accent uppercase tracking-widest">
           02 // REPOSITORIO POR UNIDADES
-        </span>
-        <h2 class="font-editorial text-2xl sm:text-3xl font-medium tracking-tight leading-snug text-left">
-          <span class="text-highlighted">
-            Material de <span class="italic font-normal text-[var(--atelier-cobalt)]">estudio</span>.
-          </span>
-          {{ ' ' }}
-          <span class="text-muted font-normal text-lg sm:text-xl">
-            Guías, código fuente y recursos organizados por unidad.
-          </span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-highlighted tracking-tight">
+          Material de <span class="text-accent">estudio</span>.
         </h2>
+        <p class="text-sm text-secondary">
+          Guías, código fuente y recursos organizados por unidad.
+        </p>
       </div>
 
       <!-- Buscador Local de Materiales -->
-      <div v-if="materials && materials.length > 0" class="w-full sm:w-72 shrink-0">
+      <div v-if="materials && materials.length > 0" class="w-full sm:w-64 shrink-0">
         <label for="material-filter-input" class="sr-only">Filtrar materiales por título o descripción</label>
-        <div class="relative flex items-center rounded-[6px] border border-[var(--atelier-border-strong)] bg-[var(--atelier-surface)] focus-within:border-[var(--atelier-cobalt)] focus-within:ring-2 focus-within:ring-[var(--atelier-cobalt)]/15 transition-all">
-          <UIcon name="i-lucide-search" class="size-4 text-muted ml-3 shrink-0 pointer-events-none" />
+        <div class="flex items-center gap-2 px-3 py-2 rounded-md bg-surface border border-strong focus-within:border-accent transition-colors">
+          <UIcon name="i-lucide-search" class="size-4 text-muted shrink-0 pointer-events-none" />
           <input
             id="material-filter-input"
             v-model="searchQuery"
@@ -220,12 +217,12 @@ function formatCardIndex(sectionCode: string, idx: number): string {
             autocomplete="off"
             spellcheck="false"
             placeholder="Filtrar guías o recursos..."
-            class="w-full min-w-0 min-h-[42px] px-2.5 bg-transparent border-0 text-xs sm:text-sm text-highlighted placeholder:text-muted focus:outline-none focus:ring-0"
+            class="w-full min-w-0 bg-transparent text-xs text-highlighted placeholder:text-muted focus:outline-none"
           >
           <button
             v-if="searchQuery"
             type="button"
-            class="inline-flex items-center justify-center size-8 mr-1 rounded-[4px] text-muted hover:text-highlighted hover:bg-[var(--atelier-surface-muted)] cursor-pointer"
+            class="inline-flex items-center justify-center size-5 rounded text-muted hover:text-highlighted hover:bg-elevated cursor-pointer shrink-0"
             aria-label="Limpiar filtro"
             @mousedown.prevent
             @click="searchQuery = ''"
@@ -254,43 +251,43 @@ function formatCardIndex(sectionCode: string, idx: number): string {
 
     <!-- Cargando -->
     <div v-else-if="status === 'pending'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <USkeleton v-for="i in 3" :key="i" class="h-36 w-full rounded-[8px]" />
+      <USkeleton v-for="i in 3" :key="i" class="h-36 w-full rounded-lg" />
     </div>
 
     <!-- Vacío -->
     <div
       v-else-if="materials?.length === 0"
-      class="text-center py-14 px-4 rounded-[8px] border border-dashed border-[var(--atelier-border-strong)] bg-[var(--atelier-surface)]/50"
+      class="text-center py-14 px-4 rounded-lg border border-dashed border-strong bg-surface/50"
     >
       <UIcon name="i-lucide-folder-open" class="size-8 text-muted mb-3 mx-auto" />
-      <h3 class="font-editorial text-xl text-highlighted mb-1">Repositorio vacío</h3>
-      <p class="text-sm text-muted">Aún no se han cargado guías o materiales para esta asignatura.</p>
+      <h3 class="font-display text-xl font-bold text-highlighted mb-1">Repositorio vacío</h3>
+      <p class="text-sm text-secondary">Aún no se han cargado guías o materiales para esta asignatura.</p>
     </div>
 
     <div
       v-else-if="groupedSections.length === 0"
-      class="text-center py-12 px-4 rounded-[8px] border border-dashed border-[var(--atelier-border-strong)] bg-[var(--atelier-surface)]/50"
+      class="text-center py-12 px-4 rounded-lg border border-dashed border-strong bg-surface/50"
     >
-      <p class="text-sm text-muted">No se encontraron materiales que coincidan con «{{ searchQuery }}».</p>
+      <p class="font-mono text-xs text-muted">No se encontraron materiales que coincidan con «{{ searchQuery }}».</p>
     </div>
 
-    <!-- Estructura Principal: Selector Móvil + Barra Lateral Index Spine + Secciones -->
-    <div v-else class="lg:grid lg:grid-cols-[250px_1fr] lg:gap-8 items-start">
+    <!-- Grid de 2 Columnas: Índice de Unidades (Izquierda) + Tarjetas de Recursos (Derecha) -->
+    <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Selector Superior Colapsable en Móvil (< lg) -->
-      <div class="lg:hidden mb-6">
+      <div class="lg:hidden">
         <button
           type="button"
-          class="w-full min-h-[46px] px-3.5 py-2.5 rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] shadow-[var(--atelier-shadow-rest)] flex items-center justify-between gap-2 text-left cursor-pointer"
+          class="w-full min-h-[46px] px-3.5 py-2.5 rounded-lg border border-strong bg-surface flex items-center justify-between gap-2 text-left cursor-pointer"
           :aria-expanded="mobileTreeOpen"
           aria-controls="mobile-unit-tree"
           @click="mobileTreeOpen = !mobileTreeOpen"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <span class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface-muted)] text-highlighted border border-[var(--atelier-border)]">
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-accent shrink-0">
               {{ currentActiveSection?.code ?? '01' }}
             </span>
-            <span class="text-xs font-tech text-muted uppercase shrink-0">UNIDAD:</span>
-            <span class="text-sm font-medium text-highlighted truncate">
+            <span class="text-[10px] font-mono text-muted uppercase shrink-0">UNIDAD:</span>
+            <span class="text-sm font-display font-bold text-highlighted truncate">
               {{ currentActiveSection?.title ?? 'Seleccionar unidad' }}
             </span>
           </div>
@@ -305,73 +302,66 @@ function formatCardIndex(sectionCode: string, idx: number): string {
           v-if="mobileTreeOpen"
           id="mobile-unit-tree"
           aria-label="Índice de unidades (móvil)"
-          class="mt-2 p-2.5 rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] space-y-1"
+          class="mt-2 p-2.5 swiss-card space-y-1"
         >
           <button
             v-for="sec in groupedSections"
             :key="`mob-nav-${sec.id}`"
             type="button"
-            class="w-full min-h-[44px] px-3 py-2 rounded-[6px] flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-left transition-all cursor-pointer"
             :class="[
-              sec.isSubUnit ? 'pl-7' : '',
+              sec.isSubUnit ? 'pl-6' : '',
               activeSectionId === sec.id
-                ? 'bg-[var(--atelier-text-high)] text-[var(--atelier-surface)] font-semibold'
-                : 'text-toned hover:bg-[var(--atelier-surface-muted)]',
+                ? 'bg-accent font-semibold'
+                : 'hover:bg-elevated text-secondary hover:text-highlighted',
             ]"
             @click="scrollToSection(sec.id)"
           >
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-tech text-[11px] opacity-80 shrink-0">{{ sec.code }}</span>
+            <span class="flex items-center gap-2 min-w-0 text-xs truncate">
+              <span class="font-mono text-[10px]" :class="activeSectionId === sec.id ? 'opacity-90' : 'text-muted'">{{ sec.code }}</span>
               <span class="truncate">{{ sec.title }}</span>
-            </div>
-            <span class="font-tech text-[11px] opacity-75 shrink-0">
+            </span>
+            <span
+              class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+              :class="activeSectionId === sec.id ? 'bg-black/20' : 'bg-elevated text-muted'"
+            >
               {{ sec.materials.length }}
             </span>
           </button>
         </nav>
       </div>
 
-      <!-- Barra Lateral Izquierda (Desktop): Árbol de Unidades Index Spine -->
+      <!-- Sidebar Desktop: Índice de Unidades -->
       <aside
-        aria-label="Árbol de unidades"
-        class="hidden lg:block sticky top-24 p-4 rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)]"
+        aria-label="Índice de unidades"
+        class="hidden lg:block lg:col-span-3 swiss-card rounded-lg p-4 space-y-3 lg:sticky lg:top-24"
       >
-        <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-[var(--atelier-border-muted)]">
-          <span class="atelier-tag text-muted">ÍNDICE DE UNIDADES</span>
-          <span class="font-tech text-[11px] text-muted">{{ groupedSections.length }} SEC</span>
+        <div class="flex items-center justify-between pb-2 border-b border-subtle font-mono text-[10px]">
+          <span class="text-muted uppercase tracking-wider">ÍNDICE DE UNIDADES</span>
+          <span class="text-accent font-semibold">{{ groupedSections.length }} SEC</span>
         </div>
 
-        <nav class="relative pl-3 border-l border-[var(--atelier-border-strong)] space-y-1">
+        <nav class="space-y-1">
           <button
             v-for="sec in groupedSections"
             :key="`desk-nav-${sec.id}`"
             type="button"
-            class="relative w-full min-h-[38px] px-2.5 py-1.5 rounded-[5px] flex items-center justify-between gap-2 text-left text-xs transition-colors group cursor-pointer"
+            class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-left transition-all cursor-pointer"
             :class="[
-              sec.isSubUnit ? 'pl-5' : '',
+              sec.isSubUnit ? 'pl-6' : '',
               activeSectionId === sec.id
-                ? 'bg-[var(--atelier-surface-muted)] text-highlighted font-semibold'
-                : 'text-toned hover:text-highlighted hover:bg-[var(--atelier-surface-muted)]/50',
+                ? 'bg-accent font-semibold'
+                : 'hover:bg-elevated text-secondary hover:text-highlighted',
             ]"
             @click="scrollToSection(sec.id)"
           >
-            <!-- Indicador de rama activa sobre el Index Spine -->
-            <span
-              class="absolute -left-[13px] top-1/2 -translate-y-1/2 w-2.5 h-[1px] transition-colors"
-              :class="activeSectionId === sec.id ? 'bg-[var(--atelier-cobalt)] h-[2px]' : 'bg-[var(--atelier-border-strong)]'"
-              aria-hidden="true"
-            />
-
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-tech text-[11px] text-muted shrink-0">{{ sec.code }}</span>
+            <span class="flex items-center gap-2 min-w-0 text-xs truncate">
+              <span class="font-mono text-[10px] shrink-0" :class="activeSectionId === sec.id ? 'opacity-90' : 'text-muted'">{{ sec.code }}</span>
               <span class="truncate">{{ sec.title }}</span>
-            </div>
-
+            </span>
             <span
-              class="font-tech text-[10px] px-1.5 py-0.5 rounded-[4px] border shrink-0"
-              :class="activeSectionId === sec.id
-                ? 'border-[var(--atelier-border-strong)] bg-[var(--atelier-surface)] text-highlighted'
-                : 'border-[var(--atelier-border-muted)] bg-[var(--atelier-surface-muted)]/50 text-muted'"
+              class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+              :class="activeSectionId === sec.id ? 'bg-black/20' : 'bg-elevated text-muted'"
             >
               {{ sec.materials.length }}
             </span>
@@ -379,40 +369,37 @@ function formatCardIndex(sectionCode: string, idx: number): string {
         </nav>
       </aside>
 
-      <!-- Columna Principal: Secciones Numeradas y Fichas de Material -->
-      <div class="space-y-10 min-w-0">
+      <!-- Contenido de las Unidades -->
+      <div class="lg:col-span-9 space-y-10 min-w-0">
         <section
           v-for="section in groupedSections"
           :id="`unit-section-${section.id}`"
           :key="section.id"
           :data-section-id="section.id"
-          class="scroll-mt-28 space-y-4"
+          class="scroll-mt-24 space-y-5"
         >
-          <!-- Encabezado de Unidad con Numeración Técnica Monocroma -->
-          <div class="flex items-end justify-between gap-3 pb-2.5 border-b border-[var(--atelier-border)]">
+          <!-- Encabezado de Unidad -->
+          <div class="flex items-center justify-between gap-3 pb-2 border-b border-strong">
             <div class="flex items-center gap-3 min-w-0">
-              <span
-                class="inline-flex items-center justify-center px-2 py-1 rounded-[5px] font-tech text-xs font-semibold border border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)] text-highlighted shrink-0"
-              >
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-accent font-semibold shrink-0">
                 {{ section.code }}
               </span>
-
               <div class="min-w-0">
-                <div v-if="section.parentTitle" class="font-tech text-[11px] text-muted uppercase truncate">
+                <div v-if="section.parentTitle" class="font-mono text-[10px] text-muted uppercase truncate">
                   {{ section.parentTitle }} // SUB-UNIDAD
                 </div>
-                <h3 class="font-editorial text-xl sm:text-2xl font-medium text-highlighted truncate">
+                <h3 class="font-display text-xl font-bold text-highlighted truncate">
                   {{ section.title }}
                 </h3>
               </div>
             </div>
 
-            <span class="font-tech text-xs text-muted shrink-0">
+            <span class="font-mono text-[11px] text-muted shrink-0">
               {{ String(section.materials.length).padStart(2, '0') }} {{ section.materials.length === 1 ? 'ARCHIVO' : 'ARCHIVOS' }}
             </span>
           </div>
 
-          <!-- Grilla de Materiales -->
+          <!-- Grilla de Tarjetas Suizas de Material -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <MaterialCard
               v-for="(material, mIdx) in section.materials"

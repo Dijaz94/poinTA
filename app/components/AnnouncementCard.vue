@@ -8,26 +8,23 @@ defineProps<{
 </script>
 
 <template>
-  <TechnicalCard
-    :index="index"
-    eyebrow="COMUNICADO DOCENTE"
-    accent="none"
-  >
-    <template #meta>
-      <span class="inline-flex items-center gap-1.5 font-tech text-xs text-muted">
-        <UIcon name="i-lucide-clock" class="size-3.5" />
+  <article class="swiss-card rounded-lg p-5 sm:p-7 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+      <span class="text-accent uppercase tracking-wider font-semibold">
+        <template v-if="index">{{ index }} · </template>COMUNICADO OFICIAL
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-muted">
+        <UIcon name="i-lucide-clock" class="size-3" />
         {{ formatDateTime(announcement.createdAt) }}
       </span>
-    </template>
-
-    <div class="space-y-2.5">
-      <h3 class="font-editorial text-xl sm:text-2xl font-medium text-highlighted leading-snug">
-        {{ announcement.title }}
-      </h3>
-
-      <p class="text-sm sm:text-base text-default whitespace-pre-wrap leading-relaxed max-w-3xl">
-        {{ announcement.content }}
-      </p>
     </div>
-  </TechnicalCard>
+
+    <h3 class="font-display text-xl sm:text-2xl font-bold text-highlighted tracking-tight leading-snug">
+      {{ announcement.title }}
+    </h3>
+
+    <p class="text-sm sm:text-[15px] text-secondary whitespace-pre-wrap leading-relaxed max-w-3xl">
+      {{ announcement.content }}
+    </p>
+  </article>
 </template>

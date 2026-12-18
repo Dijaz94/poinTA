@@ -41,213 +41,107 @@ const activePoll = computed(() => {
     a => a.type === 'POLL' && !isPollExpired(a.deadline)
   ) ?? null
 })
-
-const latestCommunication = computed(() => {
-  if (!announcements.value) return null
-  return announcements.value.find(a => a.type === 'COMMUNICATION') ?? null
-})
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'TA'
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase()
-  return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase()
-}
 </script>
 
 <template>
   <section
-    aria-label="Ficha contextual de la asignatura"
-    class="border-b border-[var(--atelier-border)] bg-[var(--atelier-surface)]"
+    aria-label="Franja de telemetría de la asignatura"
+    class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8"
   >
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-      <!-- Estado de carga -->
-      <div v-if="status === 'pending'" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <USkeleton class="h-28 lg:col-span-5 rounded-[8px]" />
-        <USkeleton class="h-28 lg:col-span-4 rounded-[8px]" />
-        <USkeleton class="h-28 lg:col-span-3 rounded-[8px]" />
-      </div>
+    <!-- Estado de carga -->
+    <div v-if="status === 'pending'">
+      <USkeleton class="h-14 w-full rounded-lg" />
+    </div>
 
-      <!-- Architectural Ledger Unificado (1px shared hairlines, zero nested card clutter) -->
-      <div
-        v-else-if="subject"
-        class="rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-bg)]/45 overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--atelier-border)]"
-      >
-        <!-- Celda 01: Identidad de Asignatura + Equipo de Ayudantes -->
-        <div class="lg:col-span-5 p-4 sm:p-5 bg-[var(--atelier-surface)] flex flex-col justify-between gap-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface-muted)] text-highlighted border border-[var(--atelier-border)]">
-                  {{ subject.code || 'SIN-COD' }}
-                </span>
-                <span class="font-tech text-[11px] text-muted uppercase">
-                  // SEM {{ subject.semester }}
-                </span>
-              </div>
-              <h1 class="font-editorial text-2xl sm:text-[1.75rem] font-medium text-highlighted leading-tight">
-                {{ subject.name }}
-              </h1>
-            </div>
+    <!-- Franja de Telemetría Compacta Cerámica & Bermellón -->
+    <div
+      v-else-if="subject"
+      class="px-4 py-3 rounded-lg bg-surface border border-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+    >
+      <!-- Izquierda: Identidad compacta + Pin -->
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold shrink-0">
+          {{ subject.code || 'SIN-COD' }}
+        </span>
+        <h1 class="font-display text-base sm:text-lg font-bold text-highlighted tracking-tight truncate">
+          {{ subject.name }}
+        </h1>
+        <span class="font-mono text-[10px] text-muted hidden sm:inline shrink-0">
+          // SEM {{ subject.semester }}
+        </span>
 
-            <button
-              type="button"
-              class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[6px] border transition-colors shrink-0 cursor-pointer"
-              :class="pinned
-                ? 'bg-[var(--atelier-cobalt-soft)] border-[var(--atelier-cobalt-border)] text-[var(--atelier-cobalt)]'
-                : 'bg-[var(--atelier-surface)] border-[var(--atelier-border)] text-muted hover:text-highlighted hover:border-[var(--atelier-border-strong)]'"
-              :aria-label="pinned ? 'Quitar de asignaturas fijadas' : 'Fijar esta asignatura en el inicio'"
-              :title="pinned ? 'Asignatura fijada' : 'Fijar asignatura'"
-              @click="togglePin(subject.id)"
-            >
-              <UIcon :name="pinned ? 'i-lucide-pin-off' : 'i-lucide-pin'" class="size-4" />
-            </button>
-          </div>
-
-          <!-- Equipo de Ayudantes (Escalera de tinta monocroma) -->
-          <div class="pt-3 border-t border-[var(--atelier-border-muted)] flex flex-wrap items-center justify-between gap-2">
-            <span class="atelier-tag text-muted">01 // AYUDANTES</span>
-
-            <div v-if="subject.users?.length" class="flex flex-wrap items-center gap-1.5">
-              <div
-                v-for="ta in subject.users"
-                :key="ta.id"
-                class="inline-flex items-center gap-1.5 pr-2 pl-1 py-0.5 rounded-[5px] border border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)]/60 text-xs text-highlighted"
-              >
-                <span
-                  class="inline-flex items-center justify-center size-5 rounded-[3px] bg-[var(--atelier-text-high)] text-[var(--atelier-surface)] font-tech text-[10px] font-semibold"
-                  aria-hidden="true"
-                >
-                  {{ getInitials(ta.name) }}
-                </span>
-                <span class="font-medium truncate max-w-[140px]">{{ ta.name }}</span>
-              </div>
-            </div>
-            <span v-else class="font-tech text-xs text-muted">
-              Por asignar
-            </span>
-          </div>
-        </div>
-
-        <!-- Celda 02: Próxima Ayudantía -->
-        <NuxtLink
-          :to="`/${subjectId}/schedule`"
-          class="lg:col-span-4 p-4 sm:p-5 bg-[var(--atelier-surface)] hover:bg-[var(--atelier-surface-muted)]/40 transition-colors flex flex-col justify-between gap-4 group focus:outline-none"
+        <button
+          type="button"
+          class="p-1.5 rounded border transition-colors cursor-pointer ml-0.5 shrink-0"
+          :class="pinned
+            ? 'border-accent text-accent bg-accent-soft'
+            : 'border-subtle text-secondary hover:border-accent hover:text-accent'"
+          :aria-label="pinned ? 'Quitar de asignaturas fijadas' : 'Fijar esta asignatura en el inicio'"
+          :title="pinned ? 'Asignatura fijada' : 'Fijar asignatura'"
+          @click="togglePin(subject.id)"
         >
-          <div class="flex items-center justify-between gap-2">
-            <span class="atelier-tag text-muted">02 // PRÓXIMA SESIÓN</span>
-            <span
-              v-if="nextSession?.isToday"
-              class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-cobalt-soft)] text-[var(--atelier-cobalt)] border border-[var(--atelier-cobalt-border)]"
-            >
-              ● HOY
-            </span>
-            <span
-              v-else-if="nextSession"
-              class="font-tech text-[11px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface-muted)] text-toned"
-            >
-              {{ nextSession.dayText.toUpperCase() }}
-            </span>
-          </div>
+          <UIcon :name="pinned ? 'i-lucide-pin-off' : 'i-lucide-pin'" class="size-3.5" />
+        </button>
 
-          <div v-if="nextSession" class="space-y-1 min-w-0">
-            <div class="font-tech text-base sm:text-lg font-semibold text-highlighted flex items-center gap-2">
-              <span class="truncate">{{ nextSession.dayText }} · {{ nextSession.timeRange }}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-toned min-w-0">
-              <span class="font-medium truncate max-w-full">{{ nextSession.session.title }}</span>
-              <span
-                v-if="nextSession.session.location"
-                class="flex items-center gap-1 font-tech text-muted min-w-0 max-w-full"
-                :title="nextSession.session.location"
-              >
-                <UIcon name="i-lucide-map-pin" class="size-3.5 text-muted shrink-0" />
-                <span class="truncate">{{ nextSession.session.location }}</span>
-              </span>
-            </div>
-          </div>
-
-          <div v-else class="py-1">
-            <p class="text-sm font-medium text-toned">Sin bloques programados</p>
-            <p class="text-xs text-muted mt-0.5">Revisa el calendario semanal para futuros horarios.</p>
-          </div>
-
-          <div class="pt-3 border-t border-[var(--atelier-border-muted)] flex items-center justify-between text-xs font-tech text-muted group-hover:text-[var(--atelier-cobalt)] transition-colors">
-            <span>ABRIR CINTA HORARIA</span>
-            <UIcon name="i-lucide-arrow-right" class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </div>
-        </NuxtLink>
-
-        <!-- Celda 03 (Interactiva): Solo cuando hay Votación Activa -->
+        <!-- Badge interactivo si hay votación activa -->
         <NuxtLink
           v-if="activePoll"
           :to="`/${subjectId}#poll-${activePoll.id}`"
-          class="lg:col-span-3 p-4 sm:p-5 bg-[var(--atelier-terracotta-soft)]/45 hover:bg-[var(--atelier-terracotta-soft)]/75 transition-colors flex flex-col justify-between gap-4 group focus:outline-none"
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-accent-soft border border-accent/40 font-mono text-[10px] font-semibold text-accent hover:bg-accent hover:text-[var(--accent-fg)] transition-colors shrink-0"
+          :title="activePoll.title"
         >
-          <div class="flex items-center justify-between gap-2">
-            <span class="atelier-tag text-[var(--atelier-terracotta)] font-semibold">
-              03 // VOTACIÓN ACTIVA
-            </span>
-            <span
-              v-if="activePoll.deadline"
-              class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface)] text-[var(--atelier-terracotta)] border border-[var(--atelier-terracotta-border)]"
-            >
-              {{ formatTimeRemaining(activePoll.deadline) }}
-            </span>
-          </div>
+          <span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
+          <span>VOTACIÓN ACTIVA</span>
+          <span v-if="activePoll.deadline" class="opacity-85">· {{ formatTimeRemaining(activePoll.deadline) }}</span>
+        </NuxtLink>
+      </div>
 
-          <div class="space-y-1">
-            <p class="text-sm font-semibold text-highlighted line-clamp-2">
-              {{ activePoll.title }}
-            </p>
-            <p class="font-tech text-xs text-[var(--atelier-terracotta)]">
-              {{ activePoll.totalVotes ?? 0 }} votos registrados → Participar
-            </p>
-          </div>
+      <!-- Derecha: Metadatos en línea (Ayudantes · Próxima sesión · Contadores) -->
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-[11px] font-mono text-secondary pt-2 lg:pt-0 border-t lg:border-t-0 border-subtle">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-muted shrink-0">TA:</span>
+          <span v-if="subject.users?.length" class="text-highlighted font-medium font-sans text-xs truncate max-w-[180px] sm:max-w-[240px]">
+            {{ subject.users.map(u => u.name).join(' · ') }}
+          </span>
+          <span v-else class="text-muted font-sans text-xs">Por asignar</span>
+        </div>
 
-          <div class="pt-3 border-t border-[var(--atelier-terracotta-border)]/50 flex items-center justify-between text-xs font-tech text-[var(--atelier-terracotta)] font-semibold">
-            <span class="truncate">EMITIR VOTO</span>
-            <UIcon name="i-lucide-arrow-right" class="size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
-          </div>
+        <span class="hidden sm:inline text-muted" aria-hidden="true">·</span>
+
+        <NuxtLink
+          :to="`/${subjectId}/schedule`"
+          class="flex items-center gap-1.5 hover:text-accent transition-colors group min-w-0"
+          title="Ver cinta horaria"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+          <template v-if="nextSession">
+            <span class="text-highlighted group-hover:text-accent transition-colors truncate">
+              {{ nextSession.dayText }} · {{ nextSession.timeRange }}
+            </span>
+            <span v-if="nextSession.session.location" class="text-muted truncate max-w-[120px] hidden sm:inline">
+              {{ nextSession.session.location }}
+            </span>
+          </template>
+          <span v-else class="text-muted group-hover:text-accent transition-colors">
+            Sin bloques próximos
+          </span>
+          <span class="text-accent transition-transform group-hover:translate-x-0.5 shrink-0">→</span>
         </NuxtLink>
 
-        <!-- Celda 03 (Estática): Resumen de Archivo sin cajas anidadas -->
-        <div
-          v-else
-          class="lg:col-span-3 p-4 sm:p-5 bg-[var(--atelier-surface)] flex flex-col justify-between gap-4"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <span class="atelier-tag text-muted">
-              03 // ÍNDICE ARCHIVO
-            </span>
-          </div>
+        <span class="hidden xl:inline text-muted" aria-hidden="true">·</span>
 
-          <div class="grid grid-cols-3 divide-x divide-[var(--atelier-border-muted)] py-1">
-            <div class="pr-3">
-              <div class="font-tech text-lg font-semibold text-highlighted leading-none">
-                {{ String(subject._count?.announcements ?? announcements?.length ?? 0).padStart(2, '0') }}
-              </div>
-              <div class="font-tech text-[10px] text-muted uppercase mt-1">Avisos</div>
-            </div>
-            <div class="px-3">
-              <div class="font-tech text-lg font-semibold text-highlighted leading-none">
-                {{ String(subject._count?.materials ?? 0).padStart(2, '0') }}
-              </div>
-              <div class="font-tech text-[10px] text-muted uppercase mt-1">Guías</div>
-            </div>
-            <div class="pl-3">
-              <div class="font-tech text-lg font-semibold text-highlighted leading-none">
-                {{ String(subject._count?.sessions ?? sessions?.length ?? 0).padStart(2, '0') }}
-              </div>
-              <div class="font-tech text-[10px] text-muted uppercase mt-1">Bloques</div>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-[var(--atelier-border-muted)] flex items-center justify-between text-xs font-tech text-muted">
-            <span class="truncate" :title="latestCommunication?.title">
-              {{ latestCommunication ? `Último: ${latestCommunication.title}` : 'ARCHIVO AL DÍA' }}
-            </span>
-          </div>
+        <div class="hidden xl:flex items-center gap-1.5 text-[10px] text-muted shrink-0">
+          <span>
+            <strong class="text-highlighted">{{ String(subject._count?.announcements ?? announcements?.length ?? 0).padStart(2, '0') }}</strong> AVI
+          </span>
+          <span>/</span>
+          <span>
+            <strong class="text-highlighted">{{ String(subject._count?.materials ?? 0).padStart(2, '0') }}</strong> MAT
+          </span>
+          <span>/</span>
+          <span>
+            <strong class="text-highlighted">{{ String(subject._count?.sessions ?? sessions?.length ?? 0).padStart(2, '0') }}</strong> HOR
+          </span>
         </div>
       </div>
     </div>

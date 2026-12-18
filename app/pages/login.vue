@@ -4,7 +4,6 @@ definePageMeta({ layout: 'default' })
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 
-// Si ya hay sesión, o cuando se inicie, redirigir al dashboard
 watch(user, (currentUser) => {
   if (currentUser) {
     return navigateTo('/admin')
@@ -27,8 +26,6 @@ const handleLogin = async () => {
     })
 
     if (authError) throw authError
-
-    // La navegación será manejada por el watch sobre `user` una vez que la sesión esté lista
   } catch {
     errorMsg.value = 'Credenciales incorrectas. Revisa tu correo y contraseña.'
     loading.value = false
@@ -37,56 +34,68 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <div class="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-    <div class="w-full max-w-md">
-      <TechnicalCard
-        index="TA"
-        eyebrow="AUTENTICACIÓN DOCENTE"
-        code="ACCESO RESTRINGIDO"
-        accent="cobalt"
-      >
-        <div class="text-center flex flex-col items-center pb-5 mb-5 border-b border-[var(--atelier-border-muted)]">
-          <div class="mb-3">
+  <div class="flex-1 flex items-center justify-center py-10 sm:py-14 px-4 sm:px-6">
+    <div class="w-full max-w-md swiss-card rounded-lg overflow-hidden border-strong">
+      <!-- Barra Superior de Tarjeta -->
+      <div class="px-5 py-3 bg-elevated border-b border-subtle flex items-center justify-between font-mono text-[10px]">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-accent font-bold">TA</span>
+          <span class="text-highlighted font-medium tracking-wider">AUTENTICACIÓN DOCENTE</span>
+        </div>
+        <span class="text-muted">ACCESO RESTRINGIDO</span>
+      </div>
+
+      <!-- Cuerpo del Login -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="flex justify-center">
             <AppLogo size="lg" :show-text="false" />
           </div>
-          <h1 class="font-editorial text-2xl sm:text-3xl font-medium text-highlighted">
-            Portal de <span class="italic font-normal text-[var(--atelier-cobalt)]">ayudantes</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
+            Portal de <span class="text-accent">ayudantes</span>
           </h1>
-          <p class="mt-1 text-xs sm:text-sm text-muted">
-            Ingresa tus credenciales para gestionar materiales, horarios y votaciones
+          <p class="text-xs sm:text-sm text-secondary">
+            Ingresa tus credenciales para gestionar materiales, horarios y votaciones.
           </p>
         </div>
 
-        <form class="space-y-5" @submit.prevent="handleLogin">
-          <UFormField label="Correo electrónico" name="email">
-            <UInput
-              v-model="email"
-              type="email"
-              size="lg"
-              icon="i-lucide-mail"
-              placeholder="tu@correo.cl"
-              required
-              class="w-full"
-            />
-          </UFormField>
+        <form class="space-y-4 pt-3 border-t border-subtle" @submit.prevent="handleLogin">
+          <div class="space-y-1.5">
+            <label for="login-email" class="block text-xs font-medium text-highlighted">Correo electrónico</label>
+            <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-main border border-strong focus-within:border-accent transition-colors">
+              <UIcon name="i-lucide-mail" class="size-4 text-muted shrink-0" />
+              <input
+                id="login-email"
+                v-model="email"
+                type="email"
+                placeholder="tu@correo.cl"
+                required
+                autocomplete="email"
+                class="w-full bg-transparent text-sm text-highlighted font-mono placeholder:text-muted focus:outline-none"
+              >
+            </div>
+          </div>
 
-          <UFormField label="Contraseña" name="password">
-            <div class="flex items-center justify-between w-full mb-1">
-              <span class="text-xs text-muted">Credencial de acceso</span>
-              <NuxtLink to="/forgot-password" class="font-tech text-xs font-medium text-[var(--atelier-cobalt)] hover:underline">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="login-password" class="block text-xs font-medium text-highlighted">Contraseña</label>
+              <NuxtLink to="/forgot-password" class="font-mono text-[11px] text-accent hover:underline">
                 ¿Olvidaste tu contraseña?
               </NuxtLink>
             </div>
-            <UInput
-              v-model="password"
-              type="password"
-              size="lg"
-              icon="i-lucide-lock"
-              placeholder="••••••••"
-              required
-              class="w-full"
-            />
-          </UFormField>
+            <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-main border border-strong focus-within:border-accent transition-colors">
+              <UIcon name="i-lucide-lock" class="size-4 text-muted shrink-0" />
+              <input
+                id="login-password"
+                v-model="password"
+                type="password"
+                placeholder="••••••••"
+                required
+                autocomplete="current-password"
+                class="w-full bg-transparent text-sm text-highlighted font-mono placeholder:text-muted focus:outline-none"
+              >
+            </div>
+          </div>
 
           <UAlert
             v-if="errorMsg"
@@ -96,30 +105,26 @@ const handleLogin = async () => {
             :description="errorMsg"
           />
 
-          <UButton
+          <button
             type="submit"
-            color="primary"
-            block
-            size="lg"
-            class="min-h-[44px]"
-            :loading="loading"
+            :disabled="loading"
+            class="w-full py-3 rounded-md bg-accent font-display font-semibold text-sm hover:brightness-110 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
           >
-            Iniciar sesión
-          </UButton>
+            <UIcon v-if="loading" name="i-lucide-loader-2" class="size-4 animate-spin" />
+            <span>{{ loading ? 'Ingresando...' : 'Iniciar sesión' }}</span>
+          </button>
         </form>
+      </div>
 
-        <template #footer>
-          <div class="text-center">
-            <NuxtLink
-              to="/"
-              class="inline-flex items-center justify-center gap-1.5 min-h-[40px] font-tech text-xs text-toned hover:text-[var(--atelier-cobalt)] transition-colors"
-            >
-              <UIcon name="i-lucide-arrow-left" class="size-3.5" />
-              <span>VOLVER AL CATÁLOGO DE ESTUDIANTES</span>
-            </NuxtLink>
-          </div>
-        </template>
-      </TechnicalCard>
+      <!-- Pie de Tarjeta -->
+      <div class="px-6 py-4 bg-elevated/60 border-t border-subtle text-center">
+        <NuxtLink
+          to="/"
+          class="font-mono text-[11px] text-secondary hover:text-accent transition-colors"
+        >
+          ← VOLVER AL CATÁLOGO DE ESTUDIANTES
+        </NuxtLink>
+      </div>
     </div>
   </div>
 </template>

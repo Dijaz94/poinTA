@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-  <!-- En vista pública renderiza el Bento Context Header con tarjetas-ficha -->
+  <!-- En vista pública renderiza la Franja de Telemetría Compacta -->
   <BentoContextHeader
     v-if="!isAdmin"
     :subject-id="subjectId"
@@ -18,17 +18,17 @@ defineProps<{
     :status="status"
   />
 
-  <!-- En vista Admin renderiza una franja técnica compacta (las pestañas ya viven en la barra superior unificada) -->
+  <!-- En vista Admin renderiza una franja técnica compacta -->
   <div
     v-else
-    class="border-b border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)]/40"
+    class="border-b border-subtle bg-elevated/50"
   >
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="atelier-tag px-2 py-0.5 rounded-[4px] bg-[var(--atelier-surface)] border border-[var(--atelier-border)] text-muted">
+        <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-accent-soft border border-accent/40 text-accent uppercase tracking-wider shrink-0">
           MODO EDICIÓN TA
         </span>
-        <h1 v-if="subject" class="font-editorial text-xl font-medium text-highlighted truncate">
+        <h1 v-if="subject" class="font-display text-lg sm:text-xl font-bold text-highlighted truncate">
           {{ subject.name }}
         </h1>
         <USkeleton v-else-if="status === 'pending'" class="h-6 w-48" />

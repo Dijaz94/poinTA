@@ -35,60 +35,51 @@ const resourceMeta = computed(() => {
 </script>
 
 <template>
-  <TechnicalCard
-    :index="index"
-    :eyebrow="resourceMeta.label"
-    interactive
-  >
-    <template #meta>
-      <span class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface)] text-toned border border-[var(--atelier-border)]">
-        {{ resourceMeta.tag }}
-      </span>
-    </template>
-
-    <div class="flex-1 flex flex-col justify-between gap-4">
-      <div>
-        <div class="flex items-start gap-2.5">
-          <UIcon
-            :name="resourceMeta.icon"
-            class="size-4 text-muted shrink-0 mt-1"
-          />
-          <h4 class="font-editorial text-lg font-medium text-highlighted leading-snug line-clamp-2">
-            {{ material.title }}
-          </h4>
-        </div>
-
-        <p
-          v-if="material.description"
-          class="text-xs sm:text-sm text-toned line-clamp-3 mt-2 leading-relaxed"
-        >
-          {{ material.description }}
-        </p>
+  <article class="swiss-card swiss-card-interactive rounded-lg p-5 flex flex-col justify-between gap-6">
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+        <span class="text-muted truncate">
+          <strong v-if="index" class="text-highlighted">{{ index }}</strong>
+          <template v-if="index"> · </template>{{ resourceMeta.label }}
+        </span>
+        <span class="px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold shrink-0">
+          {{ resourceMeta.tag }}
+        </span>
       </div>
 
-      <div class="pt-3 border-t border-[var(--atelier-border-muted)] flex items-center justify-between gap-2">
-        <a
-          :href="material.fileUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 min-h-[44px] px-3 -my-1.5 -ml-1 rounded-[6px] font-tech text-xs font-semibold text-[var(--atelier-cobalt)] hover:bg-[var(--atelier-cobalt-soft)]/60 transition-colors"
-        >
-          <span>ABRIR RECURSO</span>
-          <UIcon name="i-lucide-arrow-up-right" class="size-3.5" />
-        </a>
+      <h4 class="font-display text-lg font-bold text-highlighted leading-snug line-clamp-2">
+        {{ material.title }}
+      </h4>
 
-        <UButton
-          v-if="isAdmin"
-          color="error"
-          variant="ghost"
-          icon="i-lucide-trash"
-          class="min-w-[44px] min-h-[44px] justify-center"
-          :loading="deleting"
-          aria-label="Eliminar material"
-          size="sm"
-          @click="emit('delete', material)"
-        />
-      </div>
+      <p
+        v-if="material.description"
+        class="text-xs text-secondary leading-relaxed line-clamp-3"
+      >
+        {{ material.description }}
+      </p>
     </div>
-  </TechnicalCard>
+
+    <div class="pt-3 border-t border-subtle flex items-center justify-between gap-2">
+      <a
+        :href="material.fileUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-accent hover:underline"
+      >
+        <span>ABRIR RECURSO</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+
+      <UButton
+        v-if="isAdmin"
+        color="error"
+        variant="ghost"
+        icon="i-lucide-trash"
+        :loading="deleting"
+        aria-label="Eliminar material"
+        size="sm"
+        @click="emit('delete', material)"
+      />
+    </div>
+  </article>
 </template>
