@@ -35,11 +35,11 @@ const hasHeaderBar = computed(() => {
 const accentClasses = computed(() => {
   switch (props.accent) {
     case 'cobalt':
-      return 'border-t-2 border-t-[var(--atelier-cobalt)]'
+      return 'border-strong'
     case 'lichen':
-      return 'border-t-2 border-t-[var(--atelier-lichen-solid)]'
+      return 'border-[var(--status-open)]/40'
     case 'terracotta':
-      return 'atelier-card-terracotta border-t-2 border-t-[var(--atelier-terracotta-solid)]'
+      return 'border-accent/45'
     default:
       return ''
   }
@@ -48,32 +48,39 @@ const accentClasses = computed(() => {
 
 <template>
   <article
-    class="atelier-card flex flex-col overflow-hidden"
+    class="swiss-card flex flex-col overflow-hidden"
     :class="[
-      interactive ? 'atelier-card-interactive atelier-card-cobalt' : '',
+      interactive ? 'swiss-card-interactive' : '',
       accentClasses,
     ]"
   >
-    <!-- Cabecera de Ficha Técnica -->
+    <!-- Cabecera de Tarjeta Suiza -->
     <header
       v-if="hasHeaderBar || $slots.meta"
-      class="flex items-center justify-between gap-2 px-4 py-2 border-b border-[var(--atelier-border-muted)] bg-[var(--atelier-surface-muted)]/45 text-xs font-tech"
+      class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-subtle bg-elevated/60 font-mono text-[10px]"
     >
       <div class="flex items-center gap-2 min-w-0">
         <span
           v-if="formattedIndex"
-          class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-surface)] border border-[var(--atelier-border)] text-[11px] font-semibold text-highlighted shrink-0"
+          class="inline-flex items-center justify-center px-1.5 py-0.5 rounded font-semibold shrink-0"
+          :class="accent === 'cobalt' || accent === 'terracotta'
+            ? 'bg-accent text-[var(--accent-fg)]'
+            : 'bg-surface border border-subtle text-highlighted'"
         >
           {{ formattedIndex }}
         </span>
-        <span v-if="eyebrow" class="atelier-tag text-muted truncate">
+        <span
+          v-if="eyebrow"
+          class="uppercase tracking-wider truncate"
+          :class="accent === 'terracotta' ? 'text-accent font-semibold' : 'text-secondary font-medium'"
+        >
           {{ eyebrow }}
         </span>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <slot name="meta">
-          <span v-if="code" class="font-tech text-xs font-medium text-toned">
+          <span v-if="code" class="font-mono text-[10px] text-muted uppercase tracking-wider">
             {{ code }}
           </span>
         </slot>
@@ -81,14 +88,14 @@ const accentClasses = computed(() => {
     </header>
 
     <!-- Cuerpo Principal -->
-    <div class="flex-1 flex flex-col" :class="padded ? 'p-4 sm:p-5' : ''">
+    <div class="flex-1 flex flex-col" :class="padded ? 'p-5 sm:p-6' : ''">
       <slot />
     </div>
 
-    <!-- Pie de Ficha Opcional -->
+    <!-- Pie de Tarjeta Opcional -->
     <footer
       v-if="$slots.footer"
-      class="px-4 py-2.5 border-t border-[var(--atelier-border-muted)] bg-[var(--atelier-surface-muted)]/30"
+      class="px-5 py-3.5 border-t border-subtle bg-elevated/50"
     >
       <slot name="footer" />
     </footer>

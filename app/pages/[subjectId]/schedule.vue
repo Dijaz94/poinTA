@@ -41,7 +41,6 @@ const columns = computed<Record<string, Session[]>>(() => {
       map[s.dayOfWeek]!.push(s)
     }
   }
-  // Ordenar cada día por hora de inicio
   for (const k of Object.keys(map)) {
     map[k]!.sort((a, b) => a.startTime.localeCompare(b.startTime))
   }
@@ -63,24 +62,22 @@ const isTodayWeekend = computed(() => {
   return todayEnum === 'SATURDAY' || todayEnum === 'SUNDAY'
 })
 
-// Días a mostrar en la Cinta Horaria Proporcional de escritorio
 const desktopColumns = computed(() => {
   const weekdays = DAYS.slice(0, 5).map(d => ({
     key: d.value,
-    label: d.label,
+    label: d.label.toUpperCase(),
     shortLabel: SHORT_LABELS[d.value] ?? d.label,
     isToday: d.value === todayEnum,
     isCollapsedWeekend: false,
     sessions: columns.value[d.value] ?? [],
   }))
 
-  // Si sábado y domingo están vacíos y hoy no es fin de semana, agrupar/colapsar
   if (weekendEmpty.value && !isTodayWeekend.value) {
     return [
       ...weekdays,
       {
         key: 'WEEKEND_COLLAPSED',
-        label: 'Sáb / Dom',
+        label: 'SÁB / DOM',
         shortLabel: 'FIN DE SEMANA',
         isToday: false,
         isCollapsedWeekend: true,
@@ -91,7 +88,7 @@ const desktopColumns = computed(() => {
 
   const weekend = DAYS.slice(5).map(d => ({
     key: d.value,
-    label: d.label,
+    label: d.label.toUpperCase(),
     shortLabel: SHORT_LABELS[d.value] ?? d.label,
     isToday: d.value === todayEnum,
     isCollapsedWeekend: false,
@@ -101,13 +98,12 @@ const desktopColumns = computed(() => {
   return [...weekdays, ...weekend]
 })
 
-// Proporciones CSS Grid para que el día actual ocupe más ancho y el fin de semana vacío se compacte
 const desktopGridStyle = computed(() => {
   const template = desktopColumns.value
     .map((col) => {
-      if (col.isToday) return 'minmax(210px, 1.65fr)'
-      if (col.isCollapsedWeekend) return 'minmax(110px, 0.65fr)'
-      return 'minmax(145px, 1fr)'
+      if (col.isToday) return 'minmax(200px, 1.55fr)'
+      if (col.isCollapsedWeekend) return 'minmax(110px, 0.7fr)'
+      return 'minmax(140px, 1fr)'
     })
     .join(' ')
   return {
@@ -115,7 +111,6 @@ const desktopGridStyle = computed(() => {
   }
 })
 
-// Navegación Móvil de Un Solo Día + Swipe Horizontal
 const activeMobileDayObj = computed(() => {
   return DAYS.find(d => d.value === activeMobileDay.value) ?? DAYS[0]
 })
@@ -161,31 +156,24 @@ function formatIndex(idx: number): string {
 </script>
 
 <template>
-  <div class="space-y-10">
-    <!-- Cabecera de Sección Two-Tone -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[var(--atelier-border)]">
-      <div class="max-w-2xl">
-        <span class="atelier-tag text-muted block mb-1.5">
+  <div class="space-y-8">
+    <!-- Cabecera Protagonista de Sección + Leyenda -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-strong">
+      <div class="space-y-1">
+        <div class="font-mono text-[11px] text-accent uppercase tracking-widest">
           03 // CRONOGRAMA DE SESIONES
-        </span>
-        <h2 class="font-editorial text-2xl sm:text-3xl font-medium tracking-tight leading-snug text-left">
-          <span class="text-highlighted">
-            Cinta <span class="italic font-normal text-[var(--atelier-cobalt)]">horaria</span> semanal.
-          </span>
-          {{ ' ' }}
-          <span class="text-muted font-normal text-lg sm:text-xl">
-            Bloques regulares de ayudantía y exportación directa a tu calendario.
-          </span>
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-highlighted tracking-tight">
+          Cinta <span class="text-accent">horaria</span> semanal.
         </h2>
+        <p class="text-sm text-secondary">
+          Bloques regulares de ayudantía y exportación directa a tu calendario.
+        </p>
       </div>
 
-      <div class="flex items-center gap-3 font-tech text-xs text-muted shrink-0">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="size-2 rounded-full bg-[var(--atelier-cobalt)]" aria-hidden="true" />
-          DÍA ACTUAL EXPANDIDO
-        </span>
-        <span class="text-[var(--atelier-border-strong)]">·</span>
-        <span>EXPORTACIÓN .ICS / GCAL</span>
+      <div class="font-mono text-[10px] text-muted flex items-center gap-2 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
+        <span>DÍA ACTUAL EXPANDIDO · EXPORTACIÓN .ICS / GCAL</span>
       </div>
     </div>
 
@@ -207,19 +195,16 @@ function formatIndex(idx: number): string {
 
     <!-- Skeleton -->
     <div v-else-if="status === 'pending'" class="grid grid-cols-1 lg:grid-cols-6 gap-3">
-      <USkeleton v-for="d in 6" :key="d" class="h-48 w-full rounded-[8px]" />
+      <USkeleton v-for="d in 6" :key="d" class="h-48 w-full rounded-lg" />
     </div>
 
     <template v-else>
-      <!-- ===============================================================
-           VISTA MÓVIL (< lg): Un Solo Día con Swipe Horizontal
-           =============================================================== -->
+      <!-- VISTA MÓVIL (< lg): Un Solo Día con Swipe Horizontal -->
       <div class="lg:hidden space-y-3">
-        <!-- Cinta de Selección de Día (Áreas táctiles >= 44px) -->
         <div
           role="tablist"
           aria-label="Seleccionar día de la semana"
-          class="grid grid-cols-7 gap-1 p-1 rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)]"
+          class="grid grid-cols-7 gap-1 p-1 rounded-lg border border-strong bg-surface"
         >
           <button
             v-for="d in DAYS"
@@ -227,36 +212,33 @@ function formatIndex(idx: number): string {
             type="button"
             role="tab"
             :aria-selected="activeMobileDay === d.value"
-            class="relative flex flex-col items-center justify-center min-h-[48px] rounded-[6px] font-tech text-[11px] transition-colors cursor-pointer"
+            class="relative flex flex-col items-center justify-center min-h-[48px] rounded-md font-mono text-[11px] transition-colors cursor-pointer"
             :class="activeMobileDay === d.value
-              ? 'bg-[var(--atelier-text-high)] text-[var(--atelier-surface)] font-semibold'
+              ? 'bg-accent font-semibold'
               : (d.value === todayEnum
-                ? 'bg-[var(--atelier-cobalt-soft)] text-[var(--atelier-cobalt)] font-semibold'
-                : 'text-toned hover:text-highlighted')"
+                ? 'bg-accent-soft text-accent font-semibold'
+                : 'text-secondary hover:text-highlighted')"
             @click="activeMobileDay = d.value"
           >
             <span>{{ SHORT_LABELS[d.value] }}</span>
-            <!-- Indicador de sesiones en ese día -->
             <span
               v-if="(columns[d.value]?.length ?? 0) > 0"
               class="mt-1 size-1.5 rounded-full"
-              :class="activeMobileDay === d.value ? 'bg-[var(--atelier-surface)]' : 'bg-[var(--atelier-cobalt)]'"
+              :class="activeMobileDay === d.value ? 'bg-[var(--accent-fg)]' : 'bg-accent'"
               aria-hidden="true"
             />
           </button>
         </div>
 
-        <!-- Panel del Día Activo con Soporte Swipe Horizontal -->
         <div
-          class="rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] overflow-hidden"
+          class="rounded-lg border border-strong bg-surface overflow-hidden"
           @touchstart.passive="onTouchStart"
           @touchend.passive="onTouchEnd"
         >
-          <!-- Barra superior del día en móvil -->
-          <div class="px-4 py-3 border-b border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)]/50 flex items-center justify-between gap-2">
+          <div class="px-4 py-3 border-b border-subtle bg-elevated/60 flex items-center justify-between gap-2">
             <button
               type="button"
-              class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-1.5 -ml-2 rounded-[6px] text-toned hover:text-highlighted hover:bg-[var(--atelier-surface)] transition-colors cursor-pointer"
+              class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] -ml-1 rounded-md text-secondary hover:text-highlighted hover:bg-surface transition-colors cursor-pointer"
               aria-label="Día anterior"
               @click="stepMobileDay(-1)"
             >
@@ -265,24 +247,24 @@ function formatIndex(idx: number): string {
 
             <div class="text-center">
               <div class="flex items-center justify-center gap-2">
-                <h3 class="font-editorial text-xl font-medium text-highlighted">
+                <h3 class="font-display text-lg font-bold text-highlighted">
                   {{ activeMobileDayObj.label }}
                 </h3>
                 <span
                   v-if="activeMobileDayObj.value === todayEnum"
-                  class="font-tech text-[10px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-cobalt-soft)] text-[var(--atelier-cobalt)] border border-[var(--atelier-cobalt-border)]"
+                  class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent"
                 >
                   HOY
                 </span>
               </div>
-              <p class="font-tech text-[10px] text-muted uppercase">
-                DESLIZA HORIZONTALMENTE PARA CAMBIAR DE DÍA
+              <p class="font-mono text-[10px] text-muted uppercase">
+                DESLIZA PARA CAMBIAR DE DÍA
               </p>
             </div>
 
             <button
               type="button"
-              class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -my-1.5 -mr-2 rounded-[6px] text-toned hover:text-highlighted hover:bg-[var(--atelier-surface)] transition-colors cursor-pointer"
+              class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] -mr-1 rounded-md text-secondary hover:text-highlighted hover:bg-surface transition-colors cursor-pointer"
               aria-label="Día siguiente"
               @click="stepMobileDay(1)"
             >
@@ -290,7 +272,6 @@ function formatIndex(idx: number): string {
             </button>
           </div>
 
-          <!-- Lista de sesiones del día seleccionado -->
           <div class="p-4 space-y-3 min-h-[180px] flex flex-col justify-center">
             <template v-if="activeMobileSessions.length > 0">
               <SessionCard
@@ -303,7 +284,7 @@ function formatIndex(idx: number): string {
             </template>
 
             <div v-else class="text-center py-8">
-              <p class="font-tech text-xs text-muted uppercase">
+              <p class="font-mono text-xs text-muted uppercase">
                 SIN BLOQUES REGISTRADOS PARA {{ activeMobileDayObj.label.toUpperCase() }}
               </p>
             </div>
@@ -311,57 +292,33 @@ function formatIndex(idx: number): string {
         </div>
       </div>
 
-      <!-- ===============================================================
-           VISTA DESKTOP (>= lg): Matriz Horaria Continua (1px shared hairlines)
-           =============================================================== -->
+      <!-- VISTA DESKTOP (>= lg): Cinta Horaria Semanal -->
       <div
-        class="hidden lg:grid items-stretch rounded-[8px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] divide-x divide-[var(--atelier-border)] overflow-hidden"
+        class="hidden lg:grid items-stretch border border-strong bg-surface divide-x divide-[var(--border-strong)] rounded-lg overflow-hidden"
         :style="desktopGridStyle"
       >
         <div
           v-for="col in desktopColumns"
           :key="col.key"
-          class="min-w-0 min-h-[250px] flex flex-col overflow-hidden transition-colors"
-          :class="[
-            col.isToday
-              ? 'bg-[var(--atelier-cobalt-soft)]/20'
-              : (col.isCollapsedWeekend
-                ? 'bg-[var(--atelier-surface-muted)]/35'
-                : 'bg-[var(--atelier-surface)]'),
-          ]"
+          class="p-4 flex flex-col min-h-[210px] min-w-0"
+          :class="col.isToday ? 'bg-accent-soft' : ''"
         >
-          <!-- Cabecera de Columna de Día -->
-          <div
-            class="px-3.5 py-2.5 border-b border-[var(--atelier-border)] flex items-center justify-between gap-1.5 min-w-0"
-            :class="col.isToday
-              ? 'bg-[var(--atelier-cobalt-soft)]/65 text-highlighted'
-              : 'bg-[var(--atelier-surface-muted)]/50 text-highlighted'"
-          >
-            <span class="font-tech text-xs font-semibold uppercase tracking-wider truncate">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-subtle font-mono text-[10px] gap-1.5">
+            <span class="font-semibold truncate" :class="col.isToday ? 'text-accent' : 'text-highlighted'">
               {{ col.label }}
             </span>
-
-            <span
-              v-if="col.isToday"
-              class="font-tech text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] bg-[var(--atelier-cobalt)] text-white shrink-0"
-            >
+            <span v-if="col.isToday" class="px-1.5 py-0.5 rounded bg-accent font-bold shrink-0">
               HOY
             </span>
-            <span
-              v-else-if="col.sessions.length > 0"
-              class="font-tech text-[10px] text-muted shrink-0"
-            >
+            <span v-else-if="col.sessions.length > 0" class="text-muted shrink-0">
               {{ String(col.sessions.length).padStart(2, '0') }}
             </span>
           </div>
 
-          <!-- Cuerpo de la Columna -->
-          <div class="flex-1 p-2.5 flex flex-col gap-2.5 min-w-0">
+          <div class="flex-1 flex flex-col gap-2.5 min-w-0">
             <template v-if="col.isCollapsedWeekend">
-              <div class="flex-1 flex flex-col items-center justify-center text-center p-2">
-                <span class="font-tech text-[10px] text-muted uppercase tracking-wider">
-                  FIN DE SEMANA LIBRE
-                </span>
+              <div class="flex-1 flex items-center justify-center font-mono text-[10px] text-muted text-center tracking-wider">
+                FIN DE SEMANA<br>LIBRE
               </div>
             </template>
 
@@ -375,39 +332,37 @@ function formatIndex(idx: number): string {
               />
             </template>
 
-            <div v-else class="flex-1 flex items-center justify-center">
-              <span class="font-tech text-[11px] text-muted/50 select-none">—</span>
+            <div v-else class="flex-1 flex items-center justify-center font-mono text-xs text-muted select-none">
+              —
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ===============================================================
-           SESIONES EXTRAORDINARIAS (Con Index Spine)
-           =============================================================== -->
-      <section class="pt-4 space-y-4">
-        <div class="flex items-center justify-between pb-2.5 border-b border-[var(--atelier-border)]">
+      <!-- Sesiones Extraordinarias -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-strong">
           <div class="flex items-center gap-2.5">
-            <span class="size-2 rounded-full bg-[var(--atelier-terracotta-solid)]" aria-hidden="true" />
-            <h3 class="font-editorial text-xl sm:text-2xl font-medium text-highlighted">
-              Sesiones <span class="italic font-normal text-[var(--atelier-terracotta)]">extraordinarias</span>
+            <span class="w-2 h-2 rounded-full bg-accent shrink-0" aria-hidden="true" />
+            <h3 class="font-display text-xl font-bold text-highlighted">
+              Sesiones <span class="text-accent">extraordinarias</span>
             </h3>
           </div>
-          <span class="font-tech text-xs text-muted">
+          <span class="font-mono text-[11px] text-muted">
             {{ String(extraordinarySessions.length).padStart(2, '0') }} PROGRAMADAS
           </span>
         </div>
 
         <div
           v-if="extraordinarySessions.length === 0"
-          class="text-center py-10 px-4 rounded-[8px] border border-dashed border-[var(--atelier-border-strong)] bg-[var(--atelier-surface)]/40"
+          class="text-center py-10 px-4 rounded-lg border border-dashed border-strong bg-surface/40"
         >
-          <p class="font-tech text-xs text-muted uppercase">
+          <p class="font-mono text-xs text-muted uppercase">
             NO HAY SESIONES EXTRAORDINARIAS REGISTRADAS EN ESTE MOMENTO
           </p>
         </div>
 
-        <div v-else class="space-y-3">
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <SessionCard
             v-for="(session, idx) in extraordinarySessions"
             :key="session.id"

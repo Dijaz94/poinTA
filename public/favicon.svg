@@ -1,19 +1,31 @@
-<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Pin Body (Indigo) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" fill="none" role="img" aria-label="PoinTA Logo">
+  <!--
+    PoinTA // Isotipo Oficial Reutilizable (Cerámica & Bermellón)
+    - Fondo transparente para uso directo en navbar, favicon, docs o tarjetas.
+    - Flecha interna en espacio negativo 100% simétrica respecto al eje y=25.
+    - Punta Bermellón tangente al arco exterior (r=17, centro 30,25) rematando en (56,25).
+    - Adaptación automática a modo oscuro del navegador vía prefers-color-scheme.
+  -->
+  <style>
+    .logo-tip { fill: #ff3b00; }
+    .logo-p { fill: #11100e; }
+    @media (prefers-color-scheme: dark) {
+      .logo-tip { fill: #ff450a; }
+      .logo-p { fill: #f5f3ee; }
+    }
+  </style>
+
+  <!-- Punta direccional exterior (Bermellón) -->
   <path
-    d="M18 3C10.82 3 5 8.82 5 16C5 23.4 13.8 30.6 16.5 32.7C17.4 33.4 18.6 33.4 19.5 32.7C22.2 30.6 31 23.4 31 16C31 8.82 25.18 3 18 3Z"
-    fill="#4F46E5"
+    class="logo-tip"
+    d="M41.12 12.14 L56 25 L41.12 37.86 A17 17 0 0 0 41.12 12.14 Z"
   />
-  <!-- Inner P Cutout (White) -->
+
+  <!-- Letra "P" geométrica con flecha simétrica recortada en espacio negativo (evenodd) -->
   <path
-    d="M13 9H18.5C21.5376 9 24 11.4624 24 14.5C24 17.5376 21.5376 20 18.5 20H16.5V25H13V9ZM16.5 12.5V16.5H18.5C19.6046 16.5 20.5 15.6046 20.5 14.5C20.5 13.3954 19.6046 12.5 18.5 12.5H16.5Z"
-    fill="#FFFFFF"
-  />
-  <!-- Point / Dot Accent (Emerald) -->
-  <circle
-    cx="18"
-    cy="32.5"
-    r="2.5"
-    fill="#10B981"
+    class="logo-p"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M10 8 H30 A17 17 0 0 1 30 42 H22 V56 H10 V8 Z M22 20 H32 L29.5 14 L47 25 L29.5 36 L32 30 H22 V20 Z"
   />
 </svg>

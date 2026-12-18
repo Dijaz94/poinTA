@@ -2,65 +2,66 @@
 @import "@nuxt/ui";
 
 /*
- * PoinTA — "Atelier Editorial de Ingeniería" Design System Tokens
- * Evolución de "Tinta & Papel": papel cálido orgánico, serif académica (Newsreader),
- * grillas arquitectónicas expuestas de 1px y etiquetas técnicas en IBM Plex Mono.
- * Sin glassmorphism, sin auroras animadas, prioridad en legibilidad WCAG AA y rendimiento.
+ * PoinTA — Sistema de Diseño "Cerámica & Bermellón"
+ * Tipografías: Space Grotesk (Display), Plus Jakarta Sans (UI), Azeret Mono (Técnica).
+ * Paleta: Cerámica clara (#f6f5f0) / Basalto cálido oscuro (#11100e) + Bermellón (#ff3b00 / #ff450a).
+ * Interacción: Tarjetas arquitectónicas suizas (.swiss-card), filas editoriales cinéticas (.course-row)
+ * e indicador deslizante (.subnav-track / .subnav-indicator).
  */
 @theme static {
-  /* Primary — Ultramar de Precisión (#2447C7 / #7C9BFF) */
-  --color-indigo-50: #edf1fc;
-  --color-indigo-100: #dce4f9;
-  --color-indigo-200: #b8c6f4;
-  --color-indigo-300: #94abec;
-  --color-indigo-400: #7c9bff;
-  --color-indigo-500: #3d63dd;
-  --color-indigo-600: #2447c7;
-  --color-indigo-700: #1d39a3;
-  --color-indigo-800: #182f85;
-  --color-indigo-900: #15286d;
-  --color-indigo-950: #0d1842;
+  /* Primary — Bermellón (#ff3b00 en claro / #ff450a en oscuro) */
+  --color-indigo-50: #fff3ef;
+  --color-indigo-100: #ffe3d9;
+  --color-indigo-200: #ffc3ad;
+  --color-indigo-300: #ff9975;
+  --color-indigo-400: #ff450a;
+  --color-indigo-500: #ff3b00;
+  --color-indigo-600: #e03400;
+  --color-indigo-700: #b82b00;
+  --color-indigo-800: #942300;
+  --color-indigo-900: #781e04;
+  --color-indigo-950: #420c00;
 
-  /* Secondary — Pino Mineral Nórdico (#236B5E / #52C4B0) */
-  --color-teal-50: #eaf4f2;
-  --color-teal-100: #cfe7e2;
-  --color-teal-200: #a7d7ce;
-  --color-teal-300: #78bfb3;
-  --color-teal-400: #52c4b0;
-  --color-teal-500: #2e8575;
-  --color-teal-600: #236b5e;
-  --color-teal-700: #1c564b;
-  --color-teal-800: #18463e;
-  --color-teal-900: #143a34;
-  --color-teal-950: #0a1f1c;
+  /* Secondary — Estado Abierto / Teal (#0d9488 / #2dd4bf) */
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-teal-900: #134e4a;
+  --color-teal-950: #042f2e;
 
-  /* Neutral — Piedra Alabastro Nórdica & Grafito Obsidiana (#F6F6F4 / #0B0C0E) */
+  /* Neutral — Cerámica Clara (#f6f5f0) & Basalto Cálido Oscuro (#11100e) */
   --color-stone-50: #ffffff;
-  --color-stone-100: #f6f6f4;
-  --color-stone-200: #eeeeec;
-  --color-stone-300: #e2e2de;
-  --color-stone-400: #c7c7c0;
-  --color-stone-500: #8a8d96;
-  --color-stone-600: #5f626a;
-  --color-stone-700: #3f4248;
-  --color-stone-800: #23252b;
-  --color-stone-900: #121316;
-  --color-stone-950: #0b0c0e;
+  --color-stone-100: #f6f5f0;
+  --color-stone-200: #eae8e0;
+  --color-stone-300: #d8d5ca;
+  --color-stone-400: #a8a49b;
+  --color-stone-500: #8a8980;
+  --color-stone-600: #52524c;
+  --color-stone-700: #33312c;
+  --color-stone-800: #23211d;
+  --color-stone-900: #181714;
+  --color-stone-950: #11100e;
 
-  /* Warning / Acento Editorial Berry (#B02A50 en claro / #F0829F en oscuro) — Votaciones activas, plazos y alertas */
-  --color-amber-50: #fceef2;
-  --color-amber-100: #f9dce5;
-  --color-amber-200: #f3bccd;
-  --color-amber-300: #f0829f;
-  --color-amber-400: #f0829f;
-  --color-amber-500: #d1436b;
-  --color-amber-600: #b02a50;
-  --color-amber-700: #912041;
-  --color-amber-800: #781d37;
-  --color-amber-900: #651c31;
-  --color-amber-950: #390b19;
+  /* Warning / Admin — Ámbar Técnico (#d97706 / #fbbf24) */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
 
-  /* Error — Carmesí de Archivo */
+  /* Error — Carmesí */
   --color-rose-50: #fdf2f3;
   --color-rose-100: #fbe2e4;
   --color-rose-200: #f7c9cd;
@@ -73,173 +74,200 @@
   --color-rose-900: #6d1e28;
   --color-rose-950: #3d0b12;
 
-  /* Chrome / Obsidiana Técnica (#0B0C0E / #121316 / #23252B) */
-  --color-ink-50: #f3f4f6;
-  --color-ink-100: #e5e7eb;
-  --color-ink-200: #cfd2d9;
-  --color-ink-300: #9498a3;
-  --color-ink-400: #686c77;
-  --color-ink-500: #4b4e57;
-  --color-ink-600: #363942;
-  --color-ink-700: #23252b;
-  --color-ink-800: #181a1e;
-  --color-ink-900: #121316;
-  --color-ink-950: #0b0c0e;
+  /* Typography — Space Grotesk (Display) + Plus Jakarta Sans (UI) + Azeret Mono (Técnica) */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Typography — Solo 3 familias (Newsreader, Inter, IBM Plex Mono) */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: 'Newsreader', Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Easing suizo cinético */
+  --ease-swiss: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/*
- * Tokens Reutilizables del Sistema "Nordic Mineral & Ultramarine"
- */
+/* =====================================================================
+   DESIGN TOKENS // IDENTIDAD: CERÁMICA & BERMELLÓN
+===================================================================== */
 :root {
-  /* Superficies y Bordes — Modo Claro (Piedra Alabastro & Blanco Óptico) */
-  --atelier-bg: #F6F6F4;
-  --atelier-surface: #FFFFFF;
-  --atelier-surface-elevated: #FFFFFF;
-  --atelier-surface-muted: #EEEEEC;
-  --atelier-border: #E2E2DE;
-  --atelier-border-muted: #ECECE8;
-  --atelier-border-strong: #C7C7C0;
+  --bg-main: #f6f5f0;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eae8e0;
+  --bg-header: rgba(246, 245, 240, 0.92);
 
-  /* Tipografía y Contraste WCAG AA — Modo Claro */
-  --atelier-text-high: #111214;       /* Ratio > 18:1 sobre #FFFFFF */
-  --atelier-text: #26282D;            /* Ratio > 14:1 sobre #FFFFFF */
-  --atelier-text-toned: #43464E;      /* Ratio > 9.3:1 sobre #FFFFFF */
-  --atelier-text-muted: #5F626A;      /* Ratio > 5.7:1 sobre #F6F6F4 (WCAG AA) */
-  --atelier-text-dimmed: #7A7E87;
+  --text-primary: #111111;
+  --text-secondary: #52524c;
+  --text-muted: #8a8980;
 
-  /* Acentos Semánticos — Modo Claro */
-  --atelier-cobalt: #2447C7;          /* Ratio 7.6:1 sobre #FFFFFF (WCAG AAA) */
-  --atelier-cobalt-soft: #EDF1FC;
-  --atelier-cobalt-border: #B8C6F4;
+  --border-subtle: rgba(17, 17, 17, 0.11);
+  --border-strong: rgba(17, 17, 17, 0.25);
 
-  --atelier-lichen: #236B5E;          /* Ratio 6.3:1 sobre #FFFFFF (WCAG AA) */
-  --atelier-lichen-solid: #236B5E;
-  --atelier-lichen-soft: #EAF4F2;
-  --atelier-lichen-border: #A7D7CE;
+  --accent-hex: #ff3b00;
+  --accent-rgb: 255, 59, 0;
+  --accent-fg: #ffffff;
 
-  --atelier-terracotta: #B02A50;      /* Ratio 6.6:1 sobre #FFFFFF (WCAG AA) */
-  --atelier-terracotta-solid: #B02A50;
-  --atelier-terracotta-soft: #FCEEF2;
-  --atelier-terracotta-border: #E8B2C2;
+  --status-open: #0d9488;
+  --status-closed: #78716c;
+  --admin-hex: #d97706;
 
-  /* Radios Moderados (Ficha Técnica: 6px - 10px) */
+  --wipe-bg: rgba(255, 59, 0, 0.055);
+  --accent-soft-bg: rgba(255, 59, 0, 0.11);
+  --accent-soft-border: rgba(255, 59, 0, 0.32);
+
+  /* Compatibilidad con variables --atelier-* usadas en vistas admin y modales */
+  --atelier-bg: var(--bg-main);
+  --atelier-surface: var(--bg-surface);
+  --atelier-surface-elevated: var(--bg-elevated);
+  --atelier-surface-muted: var(--bg-elevated);
+  --atelier-border: var(--border-subtle);
+  --atelier-border-muted: rgba(17, 17, 17, 0.08);
+  --atelier-border-strong: var(--border-strong);
+
+  --atelier-text-high: var(--text-primary);
+  --atelier-text: #22221e;
+  --atelier-text-toned: var(--text-secondary);
+  --atelier-text-muted: var(--text-muted);
+  --atelier-text-dimmed: #9c9a91;
+
+  --atelier-cobalt: var(--accent-hex);
+  --atelier-cobalt-soft: var(--accent-soft-bg);
+  --atelier-cobalt-border: var(--accent-soft-border);
+
+  --atelier-lichen: var(--status-open);
+  --atelier-lichen-solid: var(--status-open);
+  --atelier-lichen-soft: rgba(13, 148, 136, 0.10);
+  --atelier-lichen-border: rgba(13, 148, 136, 0.30);
+
+  --atelier-terracotta: var(--accent-hex);
+  --atelier-terracotta-solid: var(--accent-hex);
+  --atelier-terracotta-soft: var(--accent-soft-bg);
+  --atelier-terracotta-border: var(--accent-soft-border);
+
   --atelier-radius-xs: 4px;
   --atelier-radius-sm: 6px;
   --atelier-radius-md: 8px;
   --atelier-radius-lg: 10px;
 
-  /* Espaciado Estructural */
-  --atelier-space-1: 0.25rem;
-  --atelier-space-2: 0.5rem;
-  --atelier-space-3: 0.75rem;
-  --atelier-space-4: 1rem;
-  --atelier-space-6: 1.5rem;
-  --atelier-space-8: 2rem;
+  --atelier-shadow-rest: 0 1px 0 0 rgba(17, 17, 17, 0.08);
+  --atelier-shadow-hover: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.18);
+  --atelier-shadow-cobalt: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.18);
+  --atelier-shadow-terracotta: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.18);
 
-  /* Sombras Nítidas de Archivo (Sin Blur Grande) */
-  --atelier-shadow-rest: 0 1px 0 0 #E2E2DE;
-  --atelier-shadow-hover: 0 3px 0 0 #C7C7C0;
-  --atelier-shadow-cobalt: 0 3px 0 0 #2447C7;
-  --atelier-shadow-terracotta: 0 3px 0 0 #B02A50;
-
-  /* Movimiento */
-  --atelier-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --atelier-duration-fast: 150ms;
-  --atelier-duration-base: 200ms;
+  --atelier-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --atelier-duration-fast: 180ms;
+  --atelier-duration-base: 250ms;
 
   /* Mapeo a variables de @nuxt/ui */
-  --ui-bg: var(--atelier-bg);
-  --ui-bg-muted: var(--atelier-surface-muted);
-  --ui-bg-elevated: var(--atelier-surface);
-  --ui-bg-accented: #E6E6E2;
-  --ui-bg-inverted: #0B0C0E;
-  --ui-border: var(--atelier-border);
-  --ui-border-muted: var(--atelier-border-muted);
-  --ui-border-accented: var(--atelier-border-strong);
-  --ui-border-inverted: #0B0C0E;
+  --ui-bg: var(--bg-main);
+  --ui-bg-muted: var(--bg-elevated);
+  --ui-bg-elevated: var(--bg-surface);
+  --ui-bg-accented: #e2dfd5;
+  --ui-bg-inverted: #11100e;
+  --ui-border: var(--border-subtle);
+  --ui-border-muted: rgba(17, 17, 17, 0.08);
+  --ui-border-accented: var(--border-strong);
+  --ui-border-inverted: #11100e;
   --ui-text-dimmed: var(--atelier-text-dimmed);
-  --ui-text-muted: var(--atelier-text-muted);
-  --ui-text-toned: var(--atelier-text-toned);
+  --ui-text-muted: var(--text-muted);
+  --ui-text-toned: var(--text-secondary);
   --ui-text: var(--atelier-text);
-  --ui-text-highlighted: var(--atelier-text-high);
-  --ui-text-inverted: #FFFFFF;
+  --ui-text-highlighted: var(--text-primary);
+  --ui-text-inverted: #ffffff;
   --ui-radius: 0.5rem;
 }
 
+/* MODO OSCURO: CERÁMICA OSCURA (BASALTO CÁLIDO) & BERMELLÓN */
 .dark {
-  /* Superficies y Bordes — Modo Oscuro (Obsidiana Neutra & Grafito Técnico) */
-  --atelier-bg: #0B0C0E;
-  --atelier-surface: #121316;
-  --atelier-surface-elevated: #181A1E;
-  --atelier-surface-muted: #16181C;
-  --atelier-border: #23252B;
-  --atelier-border-muted: #1B1D22;
-  --atelier-border-strong: #363942;
+  --bg-main: #11100e;
+  --bg-surface: #181714;
+  --bg-elevated: #23211d;
+  --bg-header: rgba(17, 16, 14, 0.92);
 
-  /* Tipografía y Contraste WCAG AA — Modo Oscuro */
-  --atelier-text-high: #F3F4F6;       /* Ratio > 16:1 sobre #121316 */
-  --atelier-text: #DCDEE4;            /* Ratio > 13:1 sobre #121316 */
-  --atelier-text-toned: #B4B8C2;      /* Ratio > 9:1 sobre #121316 */
-  --atelier-text-muted: #9498A3;      /* Ratio > 6.2:1 sobre #121316 (WCAG AA) */
-  --atelier-text-dimmed: #686C77;
+  --text-primary: #f5f3ee;
+  --text-secondary: #a8a49b;
+  --text-muted: #706c64;
 
-  /* Acentos Semánticos — Modo Oscuro (Luminosidad ajustada para contraste AA) */
-  --atelier-cobalt: #7C9BFF;          /* Ratio 7.2:1 sobre #121316 (WCAG AAA) */
-  --atelier-cobalt-soft: #151D38;
-  --atelier-cobalt-border: #293B75;
+  --border-subtle: rgba(245, 243, 238, 0.10);
+  --border-strong: rgba(245, 243, 238, 0.22);
 
-  --atelier-lichen: #52C4B0;          /* Ratio 8.7:1 sobre #121316 (WCAG AAA) */
-  --atelier-lichen-solid: #2A7B6C;
-  --atelier-lichen-soft: #112422;
-  --atelier-lichen-border: #1E4D46;
+  --accent-hex: #ff450a;
+  --accent-rgb: 255, 69, 10;
+  --accent-fg: #ffffff;
 
-  --atelier-terracotta: #F0829F;      /* Ratio 7.5:1 sobre #121316 (WCAG AAA) */
-  --atelier-terracotta-solid: #B02A50;
-  --atelier-terracotta-soft: #26131A;
-  --atelier-terracotta-border: #68243A;
+  --status-open: #2dd4bf;
+  --status-closed: #8c857b;
+  --admin-hex: #fbbf24;
 
-  /* Sombras Nítidas de Archivo — Modo Oscuro */
-  --atelier-shadow-rest: 0 1px 0 0 #23252B;
-  --atelier-shadow-hover: 0 3px 0 0 #363942;
-  --atelier-shadow-cobalt: 0 3px 0 0 #7C9BFF;
-  --atelier-shadow-terracotta: 0 3px 0 0 #F0829F;
+  --wipe-bg: rgba(255, 69, 10, 0.085);
+  --accent-soft-bg: rgba(255, 69, 10, 0.13);
+  --accent-soft-border: rgba(255, 69, 10, 0.38);
+
+  /* Compatibilidad con --atelier-* en modo oscuro */
+  --atelier-bg: var(--bg-main);
+  --atelier-surface: var(--bg-surface);
+  --atelier-surface-elevated: var(--bg-elevated);
+  --atelier-surface-muted: var(--bg-elevated);
+  --atelier-border: var(--border-subtle);
+  --atelier-border-muted: rgba(245, 243, 238, 0.07);
+  --atelier-border-strong: var(--border-strong);
+
+  --atelier-text-high: var(--text-primary);
+  --atelier-text: #e2dfd7;
+  --atelier-text-toned: var(--text-secondary);
+  --atelier-text-muted: var(--text-muted);
+  --atelier-text-dimmed: #5a5750;
+
+  --atelier-cobalt: var(--accent-hex);
+  --atelier-cobalt-soft: var(--accent-soft-bg);
+  --atelier-cobalt-border: var(--accent-soft-border);
+
+  --atelier-lichen: var(--status-open);
+  --atelier-lichen-solid: #0d9488;
+  --atelier-lichen-soft: rgba(45, 212, 191, 0.10);
+  --atelier-lichen-border: rgba(45, 212, 191, 0.30);
+
+  --atelier-terracotta: var(--accent-hex);
+  --atelier-terracotta-solid: var(--accent-hex);
+  --atelier-terracotta-soft: var(--accent-soft-bg);
+  --atelier-terracotta-border: var(--accent-soft-border);
+
+  --atelier-shadow-rest: 0 1px 0 0 rgba(0, 0, 0, 0.35);
+  --atelier-shadow-hover: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.22);
+  --atelier-shadow-cobalt: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.22);
+  --atelier-shadow-terracotta: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.22);
 
   /* Mapeo a variables de @nuxt/ui */
-  --ui-bg: var(--atelier-bg);
-  --ui-bg-muted: var(--atelier-surface-muted);
-  --ui-bg-elevated: var(--atelier-surface);
-  --ui-bg-accented: #1E2026;
-  --ui-bg-inverted: #F6F6F4;
-  --ui-border: var(--atelier-border);
-  --ui-border-muted: var(--atelier-border-muted);
-  --ui-border-accented: var(--atelier-border-strong);
-  --ui-border-inverted: #F6F6F4;
+  --ui-bg: var(--bg-main);
+  --ui-bg-muted: var(--bg-elevated);
+  --ui-bg-elevated: var(--bg-surface);
+  --ui-bg-accented: #2b2823;
+  --ui-bg-inverted: #f6f5f0;
+  --ui-border: var(--border-subtle);
+  --ui-border-muted: rgba(245, 243, 238, 0.07);
+  --ui-border-accented: var(--border-strong);
+  --ui-border-inverted: #f6f5f0;
   --ui-text-dimmed: var(--atelier-text-dimmed);
-  --ui-text-muted: var(--atelier-text-muted);
-  --ui-text-toned: var(--atelier-text-toned);
+  --ui-text-muted: var(--text-muted);
+  --ui-text-toned: var(--text-secondary);
   --ui-text: var(--atelier-text);
-  --ui-text-highlighted: var(--atelier-text-high);
-  --ui-text-inverted: #0B0C0E;
+  --ui-text-highlighted: var(--text-primary);
+  --ui-text-inverted: #11100e;
 }
 
-/* Base Editorial Typography & Focus */
+/* Base Body & Selection */
 body {
-  background-color: var(--atelier-bg);
-  color: var(--atelier-text);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background-color: rgba(var(--accent-rgb), 0.2);
 }
 
 @layer base {
-  /* Foco visible accesible para botones y enlaces que respeta utilidades focus:outline-none de Tailwind v4 */
   :focus-visible {
-    outline: 2px solid var(--atelier-cobalt);
+    outline: 2px solid var(--accent-hex);
     outline-offset: 2px;
   }
 
@@ -251,7 +279,7 @@ body {
   }
 }
 
-/* Eliminar el botón X nativo duplicado en inputs de búsqueda de Chrome/Edge/Safari */
+/* Eliminar el botón X nativo duplicado en inputs de búsqueda */
 input[type="search"]::-webkit-search-decoration,
 input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-results-button,
@@ -261,10 +289,31 @@ input[type="search"]::-webkit-search-results-decoration {
   display: none;
 }
 
-/* Utilidades de Tipografía Editorial y Técnica */
+/* Utilidades semánticas vinculadas a los Design Tokens (sin colisionar con text-primary de @nuxt/ui) */
+.bg-main { background-color: var(--bg-main); }
+.bg-surface { background-color: var(--bg-surface); }
+.bg-elevated { background-color: var(--bg-elevated); }
+.bg-header { background-color: var(--bg-header); }
+.text-ink { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.border-subtle { border-color: var(--border-subtle); }
+.border-strong { border-color: var(--border-strong); }
+.text-accent { color: var(--accent-hex); }
+.bg-accent { background-color: var(--accent-hex); color: var(--accent-fg); }
+.bg-accent-soft { background-color: var(--accent-soft-bg); }
+.border-accent { border-color: var(--accent-hex); }
+
+/* Tipografía Display / Editorial & Técnica */
 .font-editorial {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
+}
+
+.editorial-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5.2vw, 4.1rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
 }
 
 .font-tech {
@@ -272,59 +321,214 @@ input[type="search"]::-webkit-search-results-decoration {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ficha de Archivo Técnico — Componente / Clase Base */
-.atelier-card {
-  background-color: var(--atelier-surface);
-  border: 1px solid var(--atelier-border);
-  border-radius: var(--atelier-radius-md);
-  box-shadow: var(--atelier-shadow-rest);
-  transition:
-    transform var(--atelier-duration-base) var(--atelier-ease),
-    box-shadow var(--atelier-duration-base) var(--atelier-ease),
-    border-color var(--atelier-duration-base) var(--atelier-ease);
-}
-
-.atelier-card-interactive:hover,
-.atelier-card-interactive:focus-within {
-  transform: translateY(-2px);
-  border-color: var(--atelier-border-strong);
-  box-shadow: var(--atelier-shadow-hover);
-}
-
-.atelier-card-cobalt:hover,
-.atelier-card-cobalt:focus-within {
-  border-color: var(--atelier-cobalt);
-  box-shadow: var(--atelier-shadow-cobalt);
-}
-
-.atelier-card-terracotta {
-  border-color: var(--atelier-terracotta-border);
-  box-shadow: 0 2px 0 0 var(--atelier-terracotta-solid);
-}
-
-/* Etiqueta tipo Ficha Técnica */
 .atelier-tag {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.1rem;
+  font-size: 0.6875rem;
+  line-height: 1rem;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 
-/* Index Spine — Columna vertebral visual de numeración y grilla */
-.atelier-spine-list {
+/* =====================================================================
+   INDICADOR DESLIZANTE CINÉTICO PARA PILLS Y SUB-NAVEGACIÓN
+===================================================================== */
+.subnav-track {
   position: relative;
-  border-left: 1px solid var(--atelier-border);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 3px;
+  border-radius: 8px;
 }
 
-/* Transiciones de Página y Layout (150-200ms con cubic-bezier(0.22, 1, 0.36, 1)) */
+.subnav-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 6px;
+  background-color: var(--accent-hex);
+  transition:
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.subnav-btn {
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s ease;
+}
+
+/* Transición suave al cambiar de sub-vista */
+.subview-pane {
+  animation: subviewEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes subviewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================================
+   TARJETAS ARQUITECTÓNICAS SUIZAS (.swiss-card / .atelier-card)
+===================================================================== */
+.swiss-card,
+.atelier-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  transition:
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.swiss-card-interactive,
+.atelier-card-interactive {
+  overflow: hidden;
+}
+
+.swiss-card-interactive::before,
+.atelier-card-interactive::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--accent-hex);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.swiss-card-interactive:hover,
+.swiss-card-interactive:focus-within,
+.atelier-card-interactive:hover,
+.atelier-card-interactive:focus-within {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.18);
+}
+
+.swiss-card-interactive:hover::before,
+.swiss-card-interactive:focus-within::before,
+.atelier-card-interactive:hover::before,
+.atelier-card-interactive:focus-within::before {
+  transform: scaleX(1);
+}
+
+.atelier-card-terracotta {
+  border-color: var(--accent-soft-border);
+}
+
+/* =====================================================================
+   FILA EDITORIAL CINÉTICA DEL ÍNDICE DE ASIGNATURAS (.course-row)
+===================================================================== */
+.course-row {
+  position: relative;
+  border-bottom: 1px solid var(--border-strong);
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.course-row:first-child {
+  border-top: 1px solid var(--border-strong);
+}
+
+.course-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--wipe-bg);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.course-row::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--accent-hex);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.course-row > * {
+  position: relative;
+  z-index: 2;
+}
+
+.course-row:hover::before,
+.course-row:focus-within::before {
+  transform: scaleX(1);
+}
+
+.course-row:hover::after,
+.course-row:focus-within::after {
+  transform: scaleY(1);
+}
+
+.course-row .course-row-title {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
+}
+
+.course-row:hover .course-row-title,
+.course-row:focus-within .course-row-title {
+  transform: translateX(6px);
+  color: var(--accent-hex);
+}
+
+.course-row .course-row-badge {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.course-row:hover .course-row-badge,
+.course-row:focus-within .course-row-badge {
+  background-color: var(--accent-hex);
+  color: var(--accent-fg);
+  border-color: var(--accent-hex);
+}
+
+.course-row .course-row-arrow {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-row:hover .course-row-arrow,
+.course-row:focus-within .course-row-arrow {
+  transform: translateX(4px);
+}
+
+/* Transiciones de Página y Layout */
 .page-enter-active,
 .page-leave-active,
 .layout-enter-active,
 .layout-leave-active {
-  transition: opacity 180ms var(--atelier-ease), transform 180ms var(--atelier-ease);
+  transition:
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .page-enter-from,
@@ -332,7 +536,7 @@ input[type="search"]::-webkit-search-results-decoration {
 .layout-enter-from,
 .layout-leave-to {
   opacity: 0;
-  transform: translateY(3px);
+  transform: translateY(6px);
 }
 
 /* Respeto estricto a prefers-reduced-motion */
@@ -346,8 +550,12 @@ input[type="search"]::-webkit-search-results-decoration {
     scroll-behavior: auto !important;
   }
 
+  .swiss-card-interactive:hover,
+  .swiss-card-interactive:focus-within,
   .atelier-card-interactive:hover,
-  .atelier-card-interactive:focus-within {
+  .atelier-card-interactive:focus-within,
+  .course-row:hover .course-row-title,
+  .course-row:hover .course-row-arrow {
     transform: none !important;
   }
 }

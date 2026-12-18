@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoinTA // Archivo de Ayudantías CS — Blueprint UI v9</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tipografías del Sistema de Diseño: Space Grotesk (Display) + Plus Jakarta Sans (UI) + Azeret Mono (Técnica) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuración de Tailwind para el Agente (migrar a tailwind.config.ts / assets/css/main.css) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        mono: ['Azeret Mono', 'monospace'],
+                    },
+                    transitionTimingFunction: {
+                        'swiss': 'cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS // IDENTIDAD DEFINITIVA: CERÁMICA & BERMELLÓN
+           Instrucción para Agente Nuxt: copiar estas variables a main.css
+        ===================================================================== */
+        :root {
+            --bg-main: #f6f5f0;
+            --bg-surface: #ffffff;
+            --bg-elevated: #eae8e0;
+            --bg-header: rgba(246, 245, 240, 0.92);
+
+            --text-primary: #111111;
+            --text-secondary: #52524c;
+            --text-muted: #8a8980;
+
+            --border-subtle: rgba(17, 17, 17, 0.11);
+            --border-strong: rgba(17, 17, 17, 0.25);
+
+            --accent-hex: #ff3b00;
+            --accent-rgb: 255, 59, 0;
+            --accent-fg: #ffffff;
+
+            --status-open: #0d9488;
+            --status-closed: #78716c;
+            --admin-hex: #d97706;
+
+            --wipe-bg: rgba(255, 59, 0, 0.055);
+        }
+
+        /* MODO OSCURO: CERÁMICA OSCURA (BASALTO CÁLIDO) & BERMELLÓN */
+        [data-theme="dark"] {
+            --bg-main: #11100e;
+            --bg-surface: #181714;
+            --bg-elevated: #23211d;
+            --bg-header: rgba(17, 16, 14, 0.92);
+
+            --text-primary: #f5f3ee;
+            --text-secondary: #a8a49b;
+            --text-muted: #706c64;
+
+            --border-subtle: rgba(245, 243, 238, 0.10);
+            --border-strong: rgba(245, 243, 238, 0.22);
+
+            --accent-hex: #ff450a;
+            --accent-rgb: 255, 69, 10;
+            --accent-fg: #ffffff;
+
+            --status-open: #2dd4bf;
+            --status-closed: #8c857b;
+            --admin-hex: #fbbf24;
+
+            --wipe-bg: rgba(255, 69, 10, 0.085);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Utilidades semánticas vinculadas a los Design Tokens */
+        .bg-main { background-color: var(--bg-main); }
+        .bg-surface { background-color: var(--bg-surface); }
+        .bg-elevated { background-color: var(--bg-elevated); }
+        .bg-header { background-color: var(--bg-header); }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-muted { color: var(--text-muted); }
+        .border-subtle { border-color: var(--border-subtle); }
+        .border-strong { border-color: var(--border-strong); }
+        .text-accent { color: var(--accent-hex); }
+        .bg-accent { background-color: var(--accent-hex); color: var(--accent-fg); }
+        .bg-accent-soft { background-color: rgba(var(--accent-rgb), 0.11); }
+        .border-accent { border-color: var(--accent-hex); }
+
+        /* Tipografía monumental editorial */
+        .editorial-title {
+            font-size: clamp(2.1rem, 5.2vw, 4.1rem);
+            line-height: 0.98;
+            letter-spacing: -0.035em;
+        }
+
+        /* Transición moderna entre vistas */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .page-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Indicador deslizante cinético para los botones de cambio de vista */
+        .subnav-track {
+            position: relative;
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 3px;
+            border-radius: 8px;
+        }
+        .subnav-indicator {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 0;
+            border-radius: 6px;
+            background-color: var(--accent-hex);
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                        width 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.2s ease;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .subnav-btn, .subnav-m-btn {
+            position: relative;
+            z-index: 1;
+            transition: color 0.25s ease;
+        }
+
+        /* Transición suave al cambiar de sub-vista dentro de /[subjectId] */
+        .subview-pane {
+            animation: subviewEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes subviewEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tarjetas arquitectónicas suizas (trazo superior cinético + sombra sólida, sin spotlight) */
+        .swiss-card {
+            position: relative;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .swiss-card-interactive {
+            overflow: hidden;
+        }
+        .swiss-card-interactive::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--accent-hex);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .swiss-card-interactive:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+            box-shadow: 4px 4px 0px 0px rgba(var(--accent-rgb), 0.18);
+        }
+        .swiss-card-interactive:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* Fila editorial cinética del índice de asignaturas */
+        .course-row {
+            position: relative;
+            border-bottom: 1px solid var(--border-strong);
+            overflow: hidden;
+            transition: border-color 0.25s ease;
+        }
+        .course-row:first-child {
+            border-top: 1px solid var(--border-strong);
+        }
+        .course-row::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: var(--wipe-bg);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 0;
+            pointer-events: none;
+        }
+        .course-row::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--accent-hex);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .course-row > * {
+            position: relative;
+            z-index: 2;
+        }
+        .course-row:hover::before {
+            transform: scaleX(1);
+        }
+        .course-row:hover::after {
+            transform: scaleY(1);
+        }
+        .course-row:hover .course-row-title {
+            transform: translateX(6px);
+            color: var(--accent-hex);
+        }
+        .course-row:hover .course-row-badge {
+            background-color: var(--accent-hex);
+            color: var(--accent-fg);
+            border-color: var(--accent-hex);
+        }
+        .course-row:hover .course-row-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Controles exclusivos de Modo Admin (/admin) */
+        .admin-only { display: none; }
+        .admin-only-block { display: none; }
+        body.is-admin .admin-only { display: inline-flex; }
+        body.is-admin .admin-only-block { display: flex; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-[#ff3b00]/20">
+
+    <!-- =====================================================================
+         BANNER DE MODO ADMIN (Visible solo cuando body.is-admin está activo)
+    ===================================================================== -->
+    <div class="admin-only-block sticky top-0 z-50 w-full bg-accent text-[var(--accent-fg)] px-4 py-1.5 text-[11px] font-mono items-center justify-between gap-3">
+        <div class="max-w-6xl mx-auto w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-semibold">
+                <span>[MODO ADMIN // /admin]</span>
+                <span class="hidden sm:inline font-normal opacity-90">Controles de edición inline habilitados para el ayudante (Diego Álvarez)</span>
+            </div>
+            <button onclick="setAdminMode(false)" class="px-2 py-0.5 rounded bg-black/20 hover:bg-black/30 transition-colors uppercase">
+                Salir de Edición ×
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         LAYOUT HEADER GLOBAL + CONTEXTUAL (layouts/default.vue)
+         Cambia dinámicamente según si estamos en `/` o dentro de `/[subjectId]`
+    ===================================================================== -->
+    <header class="sticky top-0 z-40 w-full border-b border-subtle bg-header backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            
+            <!-- Izquierda: Marca PoinTA + Contexto de Asignatura (cuando está en /[subjectId]) -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="header-back-btn" onclick="navigateTo('home')" class="hidden p-2 rounded-md bg-surface hover:bg-elevated border border-subtle text-secondary hover:text-primary transition-colors" title="Volver al directorio">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+
+                <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+                    <div class="w-8 h-8 rounded-md bg-surface border border-strong flex items-center justify-center group-hover:border-accent transition-colors">
+                        <span class="font-display font-bold text-sm text-accent">P</span>
+                    </div>
+                    <div class="text-left leading-none">
+                        <div class="font-display font-bold text-base tracking-tight text-primary">
+                            Poin<span class="text-accent">TA</span>
+                        </div>
+                        <div id="header-subtitle" class="font-mono text-[9px] text-muted tracking-widest mt-0.5 hidden sm:block">
+                            ARCHIVO DE AYUDANTÍAS
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Breadcrumb contextual solo visible en /[subjectId]/* -->
+                <div id="header-subject-ctx" class="hidden md:flex items-center gap-2 pl-2 ml-1 border-l border-strong min-w-0">
+                    <span id="ctx-code" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold">EIN123_A</span>
+                    <span id="ctx-name" class="text-xs font-medium text-secondary truncate">Estructuras de Datos</span>
+                </div>
+            </div>
+
+            <!-- Centro: Sub-navegación de /[subjectId] (01 Anuncios | 02 Materiales | 03 Horario) -->
+            <nav id="subject-subnav" class="hidden items-center subnav-track" aria-label="Secciones de asignatura">
+                <span id="subnav-indicator" class="subnav-indicator"></span>
+                <button onclick="openSubjectTab('announcements')" data-subnav="announcements" class="subnav-btn px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs flex items-center gap-1.5">
+                    <span class="subnav-num opacity-70">01</span> <span>Anuncios</span>
+                </button>
+                <button onclick="openSubjectTab('materials')" data-subnav="materials" class="subnav-btn px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs flex items-center gap-1.5">
+                    <span class="subnav-num opacity-70">02</span> <span>Materiales</span>
+                </button>
+                <button onclick="openSubjectTab('schedule')" data-subnav="schedule" class="subnav-btn px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs flex items-center gap-1.5">
+                    <span class="subnav-num opacity-70">03</span> <span>Horario</span>
+                </button>
+            </nav>
+
+            <!-- Derecha: Toggle Claro/Oscuro + Toggle Demo Admin + Acceso TA -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Toggle Modo Claro/Oscuro (Cerámica & Bermellón) -->
+                <button onclick="toggleTheme()" class="p-2 rounded-md bg-surface hover:bg-elevated border border-subtle text-secondary hover:text-primary transition-all active:scale-95" title="Cambiar entre Cerámica Clara y Cerámica Oscura">
+                    <span id="theme-icon" class="block w-4 h-4 text-accent">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                </button>
+
+                <!-- Switch rápido de Vista Admin (para previsualizar edición en cualquier pantalla) -->
+                <button id="admin-preview-btn" onclick="toggleAdminMode()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-md bg-surface hover:bg-elevated border border-subtle font-mono text-[11px] text-secondary hover:text-primary transition-all" title="Previsualizar controles de edición /admin">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--text-muted)]" id="admin-dot"></span>
+                    <span id="admin-btn-text">VISTA ESTUDIANTE</span>
+                </button>
+
+                <!-- Botón Acceso TA (/login) -->
+                <button onclick="navigateTo('login')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface hover:bg-elevated border border-strong font-mono text-[11px] font-medium text-primary hover:border-accent transition-all active:scale-95">
+                    <svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    <span class="hidden sm:inline">ACCESO TA</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Barra móvil secundaria para /[subjectId] -->
+        <div id="subject-subnav-mobile" class="hidden md:hidden border-t border-subtle px-4 py-2 bg-surface">
+            <div class="subnav-track w-full flex items-center">
+                <span id="subnav-indicator-m" class="subnav-indicator"></span>
+                <button onclick="openSubjectTab('announcements')" data-subnav-m="announcements" class="subnav-m-btn flex-1 py-1.5 rounded font-mono text-[11px] text-center">01 Anuncios</button>
+                <button onclick="openSubjectTab('materials')" data-subnav-m="materials" class="subnav-m-btn flex-1 py-1.5 rounded font-mono text-[11px] text-center">02 Materiales</button>
+                <button onclick="openSubjectTab('schedule')" data-subnav-m="schedule" class="subnav-m-btn flex-1 py-1.5 rounded font-mono text-[11px] text-center">03 Horario</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         CONTENEDOR PRINCIPAL DE VISTAS
+    ===================================================================== -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- =================================================================
+             ROUTE 1: pages/index.vue (DIRECTORIO ACADÉMICO / HOME)
+        ================================================================== -->
+        <section id="view-home" class="page-view active space-y-10 sm:space-y-12" data-nuxt-route="pages/index.vue">
+
+            <!-- Franja de Telemetría Superior -->
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-y border-strong font-mono text-[11px] text-secondary uppercase tracking-wider">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-accent"></span>
+                    <span class="text-primary font-semibold">00 // DIRECTORIO ACADÉMICO</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="home-active-count" class="text-primary font-medium">02 ASIGNATURAS ACTIVAS</span>
+                    <button onclick="showToast('Modal: + Crear nueva asignatura')" class="admin-only items-center gap-1 px-2.5 py-1 rounded bg-accent font-mono text-[10px] font-semibold">
+                        + NUEVA ASIGNATURA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hero Editorial Brutalista Tech -->
+            <div class="space-y-6">
+                <h1 class="editorial-title font-display font-bold text-primary uppercase">
+                    Archivo y coordinación<br>
+                    de <span class="text-accent">ayudantías</span> informáticas.
+                </h1>
+                <p class="text-base sm:text-lg text-secondary max-w-2xl leading-relaxed">
+                    Consulta guías de estudio, horarios de ayudantías, salas y votaciones activas de tus asignaturas.
+                </p>
+            </div>
+
+            <!-- Barra de Búsqueda + Filtro de Sigla (Fiel a Screenshot 1) -->
+            <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3 p-2 rounded-lg bg-surface border border-strong">
+                <div class="flex-1 flex items-center gap-3 px-3 py-1.5">
+                    <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <input id="home-search" type="text" oninput="renderHomeCourses()" placeholder="Filtrar por asignatura, sigla o ayudante..." class="w-full bg-transparent text-sm text-primary placeholder:text-[var(--text-muted)] focus:outline-none">
+                    <button onclick="openCommandPalette()" class="hidden sm:inline-block font-mono text-[10px] px-2 py-1 rounded bg-elevated border border-subtle text-muted hover:text-primary shrink-0">
+                        ctrl + K
+                    </button>
+                </div>
+                <div class="flex items-center justify-between md:justify-end gap-2 px-3 py-1.5 border-t md:border-t-0 md:border-l border-subtle">
+                    <span class="font-mono text-[10px] text-muted uppercase tracking-wider">SIGLA:</span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="setSiglaFilter('ALL')" data-sigla="ALL" class="sigla-btn px-3 py-1 rounded font-mono text-[11px] font-semibold bg-accent transition-all">TODOS</button>
+                        <button onclick="setSiglaFilter('EIN')" data-sigla="EIN" class="sigla-btn px-3 py-1 rounded font-mono text-[11px] text-secondary hover:text-primary bg-elevated transition-all">EIN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Índice General de Asignaturas -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-end justify-between gap-2 pb-1">
+                    <div>
+                        <div class="font-mono text-[10px] text-accent uppercase tracking-widest">ÍNDICE GENERAL // ARCHIVO DE CURSOS</div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-primary tracking-tight mt-0.5">Asignaturas disponibles</h2>
+                    </div>
+                    <div id="home-showing-count" class="font-mono text-[11px] text-muted">MOSTRANDO 02 DE 02 REGISTROS</div>
+                </div>
+
+                <!-- Lista Editorial Cinética de Asignaturas (reemplaza cards genéricas) -->
+                <div id="home-course-list" class="w-full"></div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             ROUTE 2: pages/[subjectId].vue (CONTENEDOR DE ASIGNATURA)
+             Incluye una Franja de Telemetría Compacta + Subrutas protagonistas:
+             - pages/[subjectId]/index.vue     (Anuncios y votaciones)
+             - pages/[subjectId]/materials.vue (Material de estudio)
+             - pages/[subjectId]/schedule.vue  (Cinta horaria semanal)
+        ================================================================== -->
+        <section id="view-subject" class="page-view space-y-6" data-nuxt-route="pages/[subjectId].vue">
+
+            <!-- FRANJA DE TELEMETRÍA COMPACTA (Jerarquía secundaria: deja el foco al contenido seleccionado) -->
+            <div class="px-4 py-3 rounded-lg bg-surface border border-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                
+                <!-- Izquierda: Identidad compacta + Acciones -->
+                <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                    <span id="banner-code" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold shrink-0">EIN123_A</span>
+                    <h1 id="banner-name" class="font-display text-base sm:text-lg font-bold text-primary tracking-tight truncate">Estructuras de Datos</h1>
+                    <span id="banner-sem" class="font-mono text-[10px] text-muted hidden sm:inline">// SEM 2026-2</span>
+                    <div class="flex items-center gap-1 ml-1">
+                        <button id="banner-pin-btn" onclick="togglePinCurrentSubject()" class="p-1.5 rounded border border-subtle hover:border-accent text-secondary hover:text-accent transition-colors" title="Fijar asignatura">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                        </button>
+                        <button onclick="showToast('Modal: Editar metadatos de asignatura')" class="admin-only p-1.5 rounded border border-accent text-accent hover:bg-accent-soft transition-colors" title="Editar asignatura">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Derecha: Metadatos en línea (Ayudante · Próxima sesión · Contadores) -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-mono text-secondary pt-2 lg:pt-0 border-t lg:border-t-0 border-subtle">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-muted">TA:</span>
+                        <span id="banner-ta" class="text-primary font-medium font-sans text-xs">Diego Álvarez</span>
+                    </div>
+                    <span class="hidden sm:inline text-muted">·</span>
+                    <button onclick="openSubjectTab('schedule')" class="flex items-center gap-1.5 hover:text-accent transition-colors group" title="Ver cinta horaria">
+                        <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                        <span id="banner-next-time" class="text-primary group-hover:text-accent transition-colors">Martes · 14:40 - 17:00</span>
+                        <span id="banner-next-room" class="text-muted">Sala U-240</span>
+                        <span class="text-accent transition-transform group-hover:translate-x-0.5">→</span>
+                    </button>
+                    <span class="hidden xl:inline text-muted">·</span>
+                    <div class="hidden xl:flex items-center gap-2 text-[10px] text-muted">
+                        <span><strong id="banner-stat-avisos" class="text-primary">03</strong> AVI</span>
+                        <span>/</span>
+                        <span><strong id="banner-stat-guias" class="text-primary">17</strong> MAT</span>
+                        <span>/</span>
+                        <span><strong id="banner-stat-bloques" class="text-primary">03</strong> HOR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 SUB-RUTA 2A: pages/[subjectId]/index.vue (ANUNCIOS Y VOTACIONES)
+            ============================================================== -->
+            <div id="subview-announcements" class="subview-pane space-y-6" data-nuxt-route="pages/[subjectId]/index.vue">
+                
+                <!-- Cabecera Protagonista de Sección + Filtros -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-strong">
+                    <div class="space-y-1">
+                        <div class="font-mono text-[11px] text-accent uppercase tracking-widest">01 // BITÁCORA Y CONSULTAS</div>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary tracking-tight">
+                            Anuncios y <span class="text-accent">votaciones</span>.
+                        </h2>
+                        <p class="text-sm text-secondary">Comunicados oficiales y encuestas del equipo docente.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="showToast('Modal: + Publicar nuevo aviso o votación')" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent font-mono text-xs font-semibold">
+                            + NUEVO POST
+                        </button>
+                        <div class="inline-flex items-center p-1 rounded-md bg-surface border border-strong font-mono text-[11px]">
+                            <button onclick="setAnnouncementFilter('all')" data-ann-filter="all" class="ann-filter-btn px-3 py-1.5 rounded bg-accent font-semibold transition-all">TODOS (3)</button>
+                            <button onclick="setAnnouncementFilter('notice')" data-ann-filter="notice" class="ann-filter-btn px-3 py-1.5 rounded text-secondary hover:text-primary transition-all">AVISOS (1)</button>
+                            <button onclick="setAnnouncementFilter('poll')" data-ann-filter="poll" class="ann-filter-btn px-3 py-1.5 rounded text-secondary hover:text-primary transition-all">• VOTACIONES (2)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed con Índice Numérico Lateral (01, 02, 03) -->
+                <div id="announcements-feed" class="space-y-5"></div>
+            </div>
+
+            <!-- =============================================================
+                 SUB-RUTA 2B: pages/[subjectId]/materials.vue (MATERIAL DE ESTUDIO)
+            ============================================================== -->
+            <div id="subview-materials" class="subview-pane hidden space-y-6" data-nuxt-route="pages/[subjectId]/materials.vue">
+                
+                <!-- Cabecera Protagonista de Sección + Buscador -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-strong">
+                    <div class="space-y-1">
+                        <div class="font-mono text-[11px] text-accent uppercase tracking-widest">02 // REPOSITORIO POR UNIDADES</div>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary tracking-tight">
+                            Material de <span class="text-accent">estudio</span>.
+                        </h2>
+                        <p class="text-sm text-secondary">Guías, código fuente y recursos organizados por unidad.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="showToast('Modal: + Subir guía o código fuente')" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent font-mono text-xs font-semibold">
+                            + SUBIR RECURSO
+                        </button>
+                        <div class="flex items-center gap-2 px-3 py-2 rounded-md bg-surface border border-strong w-full sm:w-64">
+                            <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            <input id="materials-search" type="text" oninput="renderMaterials()" placeholder="Filtrar guías o recursos..." class="w-full bg-transparent text-xs text-primary placeholder:text-[var(--text-muted)] focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de 2 Columnas: Índice de Unidades (Izquierda) + Tarjetas de Recursos (Derecha) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    
+                    <!-- Sidebar: Índice de Unidades -->
+                    <aside class="lg:col-span-3 swiss-card rounded-lg p-4 space-y-3 lg:sticky lg:top-24">
+                        <div class="flex items-center justify-between pb-2 border-b border-subtle font-mono text-[10px]">
+                            <span class="text-muted uppercase tracking-wider">ÍNDICE DE UNIDADES</span>
+                            <span id="units-count" class="text-accent font-semibold">4 SEC</span>
+                        </div>
+                        <div id="units-sidebar" class="space-y-1"></div>
+                        <button onclick="showToast('Modal: + Nueva unidad o sub-sección')" class="admin-only w-full justify-center mt-2 py-2 rounded border border-dashed border-accent font-mono text-[11px] text-accent hover:bg-accent-soft transition-colors">
+                            + NUEVA UNIDAD
+                        </button>
+                    </aside>
+
+                    <!-- Contenido de la Unidad Seleccionada -->
+                    <div class="lg:col-span-9 space-y-5">
+                        <div class="flex items-center justify-between pb-2 border-b border-strong">
+                            <div class="flex items-center gap-3">
+                                <span id="active-unit-code" class="font-mono text-xs px-2 py-0.5 rounded bg-accent font-semibold">01</span>
+                                <h3 id="active-unit-title" class="font-display text-xl font-bold text-primary">Unidad 1</h3>
+                            </div>
+                            <span id="active-unit-files-count" class="font-mono text-[11px] text-muted">04 ARCHIVOS</span>
+                        </div>
+                        <div id="materials-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 SUB-RUTA 2C: pages/[subjectId]/schedule.vue (CINTA HORARIA)
+            ============================================================== -->
+            <div id="subview-schedule" class="subview-pane hidden space-y-8" data-nuxt-route="pages/[subjectId]/schedule.vue">
+                
+                <!-- Cabecera Protagonista de Sección + Leyenda -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-strong">
+                    <div class="space-y-1">
+                        <div class="font-mono text-[11px] text-accent uppercase tracking-widest">03 // CRONOGRAMA DE SESIONES</div>
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-primary tracking-tight">
+                            Cinta <span class="text-accent">horaria</span> semanal.
+                        </h2>
+                        <p class="text-sm text-secondary">Bloques regulares de ayudantía y exportación directa a tu calendario.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="font-mono text-[10px] text-muted flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-accent"></span>
+                            <span>DÍA ACTUAL EXPANDIDO · EXPORTACIÓN .ICS / GCAL</span>
+                        </div>
+                        <button onclick="showToast('Modal: + Agregar bloque semanal')" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-md bg-accent font-mono text-xs font-semibold">
+                            + NUEVO BLOQUE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cinta Horaria Semanal (6 Columnas: LUN a SÁB/DOM) -->
+                <div id="weekly-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 border border-strong bg-surface divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-strong)]"></div>
+
+                <!-- Sesiones Extraordinarias -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-strong">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2 h-2 rounded-full bg-accent"></span>
+                            <h3 class="font-display text-xl font-bold text-primary">
+                                Sesiones <span class="text-accent">extraordinarias</span>
+                            </h3>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="extra-sessions-count" class="font-mono text-[11px] text-muted">02 PROGRAMADAS</span>
+                            <button onclick="showToast('Modal: + Programar sesión extraordinaria')" class="admin-only items-center gap-1 px-2.5 py-1 rounded border border-accent font-mono text-[10px] text-accent hover:bg-accent-soft">
+                                + EXTRAORDINARIA
+                            </button>
+                        </div>
+                    </div>
+                    <div id="extra-sessions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             ROUTE 3: pages/login.vue (PORTAL DE AYUDANTES)
+        ================================================================== -->
+        <section id="view-login" class="page-view py-6 sm:py-10" data-nuxt-route="pages/login.vue">
+            <div class="max-w-md mx-auto swiss-card rounded-lg overflow-hidden border-strong">
+                
+                <!-- Barra Superior de Tarjeta -->
+                <div class="px-5 py-3 bg-elevated border-b border-subtle flex items-center justify-between font-mono text-[10px]">
+                    <div class="flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded bg-accent font-bold">TA</span>
+                        <span class="text-primary font-medium tracking-wider">AUTENTICACIÓN DOCENTE</span>
+                    </div>
+                    <span class="text-muted">ACCESO RESTRINGIDO</span>
+                </div>
+
+                <!-- Cuerpo del Login -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="w-11 h-11 mx-auto rounded-md bg-elevated border border-strong flex items-center justify-center font-display font-bold text-lg text-accent">
+                            P
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-bold text-primary tracking-tight">
+                            Portal de <span class="text-accent">ayudantes</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-secondary">
+                            Ingresa tus credenciales para gestionar materiales, horarios y votaciones.
+                        </p>
+                    </div>
+
+                    <form onsubmit="handleLoginSubmit(event)" class="space-y-4 pt-2 border-t border-subtle">
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-medium text-primary">Correo electrónico</label>
+                            <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-main border border-strong focus-within:border-accent transition-colors">
+                                <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                <input type="email" value="diego.alvarez@usm.cl" placeholder="tu@correo.cl" required class="w-full bg-transparent text-sm text-primary font-mono focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-medium text-primary">Contraseña</label>
+                                <button type="button" onclick="showToast('Ruta: /forgot-password')" class="font-mono text-[11px] text-accent hover:underline">
+                                    ¿Olvidaste tu contraseña?
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-main border border-strong focus-within:border-accent transition-colors">
+                                <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input type="password" value="••••••••••" required class="w-full bg-transparent text-sm text-primary font-mono focus:outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-md bg-accent font-display font-semibold text-sm hover:brightness-110 transition-all active:scale-[0.98]">
+                            Iniciar sesión (Entrar a Modo Admin)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pie de Tarjeta -->
+                <div class="px-6 py-4 bg-elevated/60 border-t border-subtle text-center">
+                    <button onclick="navigateTo('home')" class="font-mono text-[11px] text-secondary hover:text-accent transition-colors">
+                        ← VOLVER AL CATÁLOGO DE ESTUDIANTES
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         FOOTER GLOBAL (Fiel a Screenshot 6)
+    ===================================================================== -->
+    <footer class="relative z-10 border-t border-subtle mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-muted">
+            <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+                <span>POINTA // PLATAFORMA DE AYUDANTÍAS UNIVERSITARIAS · EDICIÓN 2026</span>
+            </div>
+            <div>© Desarrollado por <span class="text-primary font-medium">Diego Álvarez Aravena</span></div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         COMMAND PALETTE GLOBAL (Ctrl+K / ⌘K)
+    ===================================================================== -->
+    <div id="cmd-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-[14vh] px-4 bg-black/60 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+        <div id="cmd-dialog" class="w-full max-w-lg rounded-lg bg-surface border border-strong shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200">
+            <div class="flex items-center px-4 py-3.5 border-b border-subtle">
+                <span class="font-mono text-accent mr-3 text-sm font-semibold">&gt;_</span>
+                <input id="cmd-input" type="text" placeholder="Ir a asignatura, ruta o cambiar modo..." class="w-full bg-transparent text-sm text-primary placeholder:text-[var(--text-muted)] focus:outline-none" autocomplete="off">
+                <button onclick="closeCommandPalette()" class="font-mono text-[10px] px-2 py-1 rounded bg-elevated text-secondary hover:text-primary">ESC</button>
+            </div>
+            <div id="cmd-list" class="p-2 max-h-72 overflow-y-auto space-y-1"></div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         DATOS MOCK + CONTROLADOR DE INTERFAZ (Para referencia del Agente)
+    ===================================================================== -->
+    <script>
+        /* Estado global del prototipo */
+        let currentRoute = 'home';          // 'home' | 'subject' | 'login'
+        let currentSubjectId = 'EIN123_A';
+        let currentSubTab = 'announcements'; // 'announcements' | 'materials' | 'schedule'
+        let currentSiglaFilter = 'ALL';
+        let currentAnnFilter = 'all';
+        let currentUnitId = 'u1';
+        let currentTheme = 'light';          // 'light' (Cerámica Clara) | 'dark' (Cerámica Oscura)
+        let isAdmin = false;
+
+        /* Dataset real extraído de las 6 capturas del sistema PoinTA */
+        const coursesDB = {
+            'EIN123_A': {
+                id: 'EIN123_A',
+                index: '01',
+                siglaPrefix: 'EIN',
+                semester: 'SEM 2026-2',
+                name: 'Estructuras de Datos',
+                ta: 'Diego Álvarez',
+                pinned: false,
+                stats: { avisos: 3, mat: 17, hor: 3 },
+                lastPost: 'Bienvenida Ayudantías',
+                nextSession: {
+                    dayBadge: 'MARTES',
+                    time: 'Martes · 14:40 - 17:00',
+                    topic: 'Apoyo clase profesor Oscar',
+                    room: 'Sala U-240'
+                },
+                announcements: [
+                    {
+                        id: 'a1',
+                        num: '01',
+                        type: 'poll',
+                        status: 'closed',
+                        date: '25-08-2026, 2:44 p. m.',
+                        title: 'Desempate Ayudantia',
+                        subtitle: 'PLAZO FINALIZADO // RESULTADOS DEFINITIVOS',
+                        options: [
+                            { key: 'A', label: 'Viernes 08:15', votes: 6 },
+                            { key: 'B', label: 'Lunes 11:05', votes: 5 }
+                        ]
+                    },
+                    {
+                        id: 'a2',
+                        num: '02',
+                        type: 'poll',
+                        status: 'open',
+                        date: '28-08-2026, 10:15 a. m.',
+                        title: 'Horario Sesión Extraordinaria Pre-Certamen',
+                        subtitle: 'CONSULTA ACTIVA // HAZ CLIC EN UNA OPCIÓN PARA VOTAR',
+                        options: [
+                            { key: 'A', label: 'Jueves 17:15 (Presencial)', votes: 9 },
+                            { key: 'B', label: 'Sábado 10:30 (Online)', votes: 4 }
+                        ]
+                    },
+                    {
+                        id: 'a3',
+                        num: '03',
+                        type: 'notice',
+                        status: 'official',
+                        date: '24-08-2026, 6:00 p. m.',
+                        title: 'Bienvenida Ayudantías',
+                        paragraphs: [
+                            '¡Hola a todos y todas!',
+                            'Esperando que se encuentren bien y con entusiasmo para este semestre. Me presento: soy Diego Álvarez y seré su ayudante en la asignatura de Estructuras de Datos.',
+                            'El objetivo de las ayudantías es que trabajemos codo a codo, aclaremos dudas paso a paso y profundicemos en la lógica y aplicación práctica de cada estructura que vayan viendo en cátedra.',
+                            'Para mantenernos organizados y tener un canal centralizado, utilizaremos la plataforma por la que están leyendo este mensaje. En este espacio encontrarán: Material de ayudantías (guías, pautas y código fuente) y ejercicios complementarios para preparar certámenes.'
+                        ]
+                    }
+                ],
+                units: [
+                    {
+                        id: 'u1',
+                        code: '01',
+                        title: 'Unidad 1',
+                        resources: [
+                            { code: '01-01', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'astroUSM (código esqueleto)', desc: 'Esqueleto para desarrollar astroUSM.' },
+                            { code: '01-02', kind: 'DOC // PDF', badge: 'PDF', title: 'astroUSM. Ejercicio listas enlazadas.', desc: 'Ejercicio para preparar certamen basado en 2 listas enlazadas, con inserción al inicio, entre medio o al final.' },
+                            { code: '01-03', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'concurso_gastronomico', desc: 'Desarrollo de algunos módulos como guía práctica de implementación en C.' },
+                            { code: '01-04', kind: 'DOC // PDF', badge: 'PDF', title: 'Guía de Ejercicio - Concurso Gastronómico', desc: 'Ejercicio a desarrollar en ayudantía 25/08 con casos de prueba.' }
+                        ]
+                    },
+                    {
+                        id: 'u2',
+                        code: '02',
+                        title: 'Unidad 2',
+                        resources: [
+                            { code: '02-01', kind: 'DOC // PDF', badge: 'PDF', title: 'Guía Árboles Binarios y ABB', desc: 'Recorridos in-order, pre-order, post-order y eliminación de nodos.' },
+                            { code: '02-02', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'avl_rotations.c', desc: 'Implementación comentada de rotaciones simples y dobles en árboles AVL.' },
+                            { code: '02-03', kind: 'DOC // PDF', badge: 'PDF', title: 'Ejercicios de Balanceo y Altura', desc: 'Problemas tipo certamen con solución paso a paso.' }
+                        ]
+                    },
+                    {
+                        id: 'u21',
+                        code: '02.1',
+                        title: 'Clase 13-10',
+                        indent: true,
+                        resources: [
+                            { code: '02.1-01', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'heap_min_max.c', desc: 'Montículo binario y cola de prioridad implementada sobre arreglo.' },
+                            { code: '02.1-02', kind: 'DOC // PDF', badge: 'PDF', title: 'Apunte Clase 13-10 — Heapsort', desc: 'Análisis de complejidad O(n log n) y trazas de ejecución.' },
+                            { code: '02.1-03', kind: 'DOC // PDF', badge: 'PDF', title: 'Desafío Semanal #04', desc: 'Enunciado y rúbrica de evaluación.' }
+                        ]
+                    },
+                    {
+                        id: 'u31',
+                        code: '03.1',
+                        title: 'Ayudantía manejo...',
+                        indent: true,
+                        resources: [
+                            { code: '03.1-01', kind: 'DOC // PDF', badge: 'PDF', title: 'Guía de Memoria Dinámica y Valgrind', desc: 'Detección y corrección de memory leaks y lecturas inválidas.' },
+                            { code: '03.1-02', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'grafos_bfs_dfs.c', desc: 'Representación con lista de adyacencia y recorridos BFS / DFS.' }
+                        ]
+                    }
+                ],
+                weeklySchedule: [
+                    { day: 'LUNES', blocks: [] },
+                    { day: 'MARTES', blocks: [{ time: '14:40 - 17:00', title: 'Apoyo clase profesor Oscar', room: 'Sala U-240' }] },
+                    { day: 'MIÉRCOLES', blocks: [] },
+                    { day: 'JUEVES', blocks: [] },
+                    { day: 'VIERNES', isToday: true, blocks: [] },
+                    { day: 'SÁB / DOM', isWeekend: true, blocks: [] }
+                ],
+                extraSessions: [
+                    { date: 'JUE 03 SEP · 17:15 - 18:45', title: 'Repaso Certamen 1 — Listas y Pilas', room: 'Sala B-204', tag: 'CONFIRMADA' },
+                    { date: 'SÁB 12 SEP · 10:30 - 12:00', title: 'Resolución de Dudas Tarea 1 (astroUSM)', room: 'Online / Discord', tag: 'ONLINE' }
+                ]
+            },
+            'EIN112_A': {
+                id: 'EIN112_A',
+                index: '02',
+                siglaPrefix: 'EIN',
+                semester: 'SEM 2026-2',
+                name: 'Programación',
+                ta: 'Diego Álvarez',
+                pinned: false,
+                stats: { avisos: 1, mat: 4, hor: 2 },
+                lastPost: 'Bienvenida Programación',
+                nextSession: {
+                    dayBadge: 'JUEVES',
+                    time: 'Jueves · 11:05 - 12:15',
+                    topic: 'Taller de Funciones y Ciclos',
+                    room: 'Lab Informática 1'
+                },
+                announcements: [
+                    {
+                        id: 'p1',
+                        num: '01',
+                        type: 'notice',
+                        status: 'official',
+                        date: '22-08-2026, 4:10 p. m.',
+                        title: 'Bienvenida Programación',
+                        paragraphs: [
+                            'Bienvenidos al portal de ayudantías de Programación (EIN112_A).',
+                            'Aquí subiremos semanalmente los ejercicios resueltos en Python, guías de práctica antes de cada control y el calendario actualizado de laboratorios.'
+                        ]
+                    }
+                ],
+                units: [
+                    {
+                        id: 'pu1',
+                        code: '01',
+                        title: 'Fundamentos Python',
+                        resources: [
+                            { code: '01-01', kind: 'DOC // PDF', badge: 'PDF', title: 'Guía 01 — Variables, Condicionales y Ciclos', desc: 'Ejercicios progresivos con salidas esperadas.' },
+                            { code: '01-02', kind: 'SRC // CÓDIGO', badge: 'CÓDIGO', title: 'solucion_guia01.py', desc: 'Soluciones comentadas de la primera ayudantía.' }
+                        ]
+                    }
+                ],
+                weeklySchedule: [
+                    { day: 'LUNES', blocks: [] },
+                    { day: 'MARTES', blocks: [] },
+                    { day: 'MIÉRCOLES', blocks: [] },
+                    { day: 'JUEVES', blocks: [{ time: '11:05 - 12:15', title: 'Taller de Funciones y Ciclos', room: 'Lab Informática 1' }] },
+                    { day: 'VIERNES', isToday: true, blocks: [] },
+                    { day: 'SÁB / DOM', isWeekend: true, blocks: [] }
+                ],
+                extraSessions: [
+                    { date: 'MIÉ 09 SEP · 15:45 - 17:00', title: 'Preparación Control 1', room: 'Sala C-110', tag: 'CONFIRMADA' }
+                ]
+            }
+        };
+
+        /* Inicialización */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHomeCourses();
+            setupCommandPalette();
+            window.addEventListener('resize', () => {
+                if (currentRoute === 'subject') updateSubnavIndicator();
+            });
+        });
+
+        /* ===================================================================
+           NAVEGACIÓN ENTRE RUTAS
+        =================================================================== */
+        function navigateTo(route) {
+            currentRoute = route;
+            document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(`view-${route}`);
+            if (target) {
+                requestAnimationFrame(() => target.classList.add('active'));
+            }
+
+            const isSubject = route === 'subject';
+            document.getElementById('header-back-btn').classList.toggle('hidden', !isSubject);
+            document.getElementById('header-subtitle').classList.toggle('sm:hidden', isSubject);
+            document.getElementById('header-subject-ctx').classList.toggle('hidden', !isSubject);
+            document.getElementById('subject-subnav').classList.toggle('hidden', !isSubject);
+            document.getElementById('subject-subnav').classList.toggle('md:flex', isSubject);
+            document.getElementById('subject-subnav-mobile').classList.toggle('hidden', !isSubject);
+            document.getElementById('subject-subnav-mobile').classList.toggle('block', isSubject);
+
+            if (isSubject) {
+                requestAnimationFrame(() => updateSubnavIndicator());
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openSubject(courseId, tab = 'announcements') {
+            if (!coursesDB[courseId]) return;
+            currentSubjectId = courseId;
+            currentUnitId = coursesDB[courseId].units[0].id;
+            currentAnnFilter = 'all';
+
+            renderSubjectHeaderAndBanner();
+            navigateTo('subject');
+            openSubjectTab(tab);
+        }
+
+        function updateSubnavIndicator() {
+            const activeDesk = document.querySelector(`.subnav-btn[data-subnav="${currentSubTab}"]`);
+            const deskInd = document.getElementById('subnav-indicator');
+            if (activeDesk && deskInd && activeDesk.offsetWidth > 0) {
+                deskInd.style.width = `${activeDesk.offsetWidth}px`;
+                deskInd.style.transform = `translateX(${activeDesk.offsetLeft}px)`;
+            }
+
+            const activeMob = document.querySelector(`.subnav-m-btn[data-subnav-m="${currentSubTab}"]`);
+            const mobInd = document.getElementById('subnav-indicator-m');
+            if (activeMob && mobInd && activeMob.offsetWidth > 0) {
+                mobInd.style.width = `${activeMob.offsetWidth}px`;
+                mobInd.style.transform = `translateX(${activeMob.offsetLeft}px)`;
+            }
+        }
+
+        function openSubjectTab(tab) {
+            currentSubTab = tab;
+            document.querySelectorAll('.subview-pane').forEach(p => p.classList.add('hidden'));
+            const pane = document.getElementById(`subview-${tab}`);
+            if (pane) {
+                pane.classList.remove('hidden');
+            }
+
+            // Actualizar colores de texto sobre el indicador deslizante (desktop y móvil)
+            document.querySelectorAll('.subnav-btn').forEach(btn => {
+                const active = btn.dataset.subnav === tab;
+                btn.className = active
+                    ? 'subnav-btn px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs flex items-center gap-1.5 text-[var(--accent-fg)] font-semibold'
+                    : 'subnav-btn px-2.5 sm:px-3.5 py-1.5 rounded-md font-mono text-[11px] sm:text-xs flex items-center gap-1.5 text-secondary hover:text-primary';
+            });
+
+            document.querySelectorAll('.subnav-m-btn').forEach(btn => {
+                const active = btn.dataset.subnavM === tab;
+                btn.className = active
+                    ? 'subnav-m-btn flex-1 py-1.5 rounded font-mono text-[11px] text-center text-[var(--accent-fg)] font-semibold'
+                    : 'subnav-m-btn flex-1 py-1.5 rounded font-mono text-[11px] text-center text-secondary';
+            });
+
+            requestAnimationFrame(() => updateSubnavIndicator());
+
+            if (tab === 'announcements') renderAnnouncements();
+            if (tab === 'materials') renderMaterials();
+            if (tab === 'schedule') renderSchedule();
+        }
+
+        /* ===================================================================
+           RENDERIZADO: HOME (pages/index.vue)
+        =================================================================== */
+        function setSiglaFilter(sigla) {
+            currentSiglaFilter = sigla;
+            document.querySelectorAll('.sigla-btn').forEach(btn => {
+                const active = btn.dataset.sigla === sigla;
+                btn.className = active
+                    ? 'sigla-btn px-3 py-1 rounded font-mono text-[11px] font-semibold bg-accent transition-all'
+                    : 'sigla-btn px-3 py-1 rounded font-mono text-[11px] text-secondary hover:text-primary bg-elevated transition-all';
+            });
+            renderHomeCourses();
+        }
+
+        function renderHomeCourses() {
+            const listEl = document.getElementById('home-course-list');
+            const query = (document.getElementById('home-search')?.value || '').trim().toLowerCase();
+
+            const allCourses = Object.values(coursesDB);
+            const filtered = allCourses.filter(c => {
+                const matchesSigla = currentSiglaFilter === 'ALL' || c.siglaPrefix === currentSiglaFilter;
+                const matchesQuery = !query ||
+                    c.name.toLowerCase().includes(query) ||
+                    c.id.toLowerCase().includes(query) ||
+                    c.ta.toLowerCase().includes(query);
+                return matchesSigla && matchesQuery;
+            });
+
+            document.getElementById('home-showing-count').textContent =
+                `MOSTRANDO 0${filtered.length} DE 0${allCourses.length} REGISTROS`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="py-12 text-center border-y border-strong font-mono text-xs text-muted">No se encontraron asignaturas para "${query}".</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => `
+                <div onclick="openSubject('${c.id}', 'announcements')" class="course-row cursor-pointer py-6 sm:py-8 px-3 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-2 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+                            <span class="text-muted">${c.index}</span>
+                            <span class="text-muted">${c.semester}</span>
+                            <span class="course-row-badge px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold transition-colors">${c.id}</span>
+                            ${c.pinned ? '<span class="text-accent font-semibold">★ FIJADA</span>' : ''}
+                        </div>
+                        <h3 class="course-row-title font-display text-2xl sm:text-4xl font-bold text-primary tracking-tight transition-all duration-300">
+                            ${c.name}
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-secondary">
+                            <span class="font-medium text-primary">${c.ta}</span>
+                            <span class="font-mono text-[11px] text-muted">${c.stats.avisos} AVISOS · ${c.stats.mat} MAT · ${c.stats.hor} HOR</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 shrink-0" onclick="event.stopPropagation()">
+                        <button onclick="showToast('Admin: Editando ${c.id}')" class="admin-only px-2.5 py-1.5 rounded border border-accent font-mono text-[10px] text-accent hover:bg-accent-soft">
+                            EDITAR
+                        </button>
+                        <button onclick="openSubject('${c.id}', 'announcements')" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface border border-strong font-mono text-xs font-semibold text-primary hover:border-accent transition-all">
+                            <span>ENTRAR</span>
+                            <span class="course-row-arrow transition-transform duration-300">→</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ===================================================================
+           RENDERIZADO: BANNER DE ASIGNATURA
+        =================================================================== */
+        function renderSubjectHeaderAndBanner() {
+            const c = coursesDB[currentSubjectId];
+            document.getElementById('ctx-code').textContent = c.id;
+            document.getElementById('ctx-name').textContent = c.name;
+
+            document.getElementById('banner-code').textContent = c.id;
+            document.getElementById('banner-sem').textContent = `// ${c.semester}`;
+            document.getElementById('banner-name').textContent = c.name;
+            document.getElementById('banner-ta').textContent = c.ta;
+
+            document.getElementById('banner-next-time').textContent = c.nextSession.time;
+            document.getElementById('banner-next-room').textContent = c.nextSession.room;
+
+            document.getElementById('banner-stat-avisos').textContent = String(c.stats.avisos).padStart(2, '0');
+            document.getElementById('banner-stat-guias').textContent = String(c.stats.mat).padStart(2, '0');
+            document.getElementById('banner-stat-bloques').textContent = String(c.stats.hor).padStart(2, '0');
+
+            const pinBtn = document.getElementById('banner-pin-btn');
+            pinBtn.classList.toggle('border-accent', c.pinned);
+            pinBtn.classList.toggle('text-accent', c.pinned);
+        }
+
+        function togglePinCurrentSubject() {
+            const c = coursesDB[currentSubjectId];
+            c.pinned = !c.pinned;
+            renderSubjectHeaderAndBanner();
+            renderHomeCourses();
+            showToast(c.pinned ? `${c.id} fijada en el directorio` : `${c.id} desfijada`);
+        }
+
+        /* ===================================================================
+           RENDERIZADO: ANUNCIOS Y VOTACIONES (pages/[subjectId]/index.vue)
+        =================================================================== */
+        function setAnnouncementFilter(filter) {
+            currentAnnFilter = filter;
+            document.querySelectorAll('.ann-filter-btn').forEach(btn => {
+                const active = btn.dataset.annFilter === filter;
+                btn.className = active
+                    ? 'ann-filter-btn px-3 py-1.5 rounded bg-accent font-semibold transition-all'
+                    : 'ann-filter-btn px-3 py-1.5 rounded text-secondary hover:text-primary transition-all';
+            });
+            renderAnnouncements();
+        }
+
+        function voteInPoll(annId, optionKey) {
+            const c = coursesDB[currentSubjectId];
+            const ann = c.announcements.find(a => a.id === annId);
+            if (!ann || ann.status !== 'open') return;
+            const opt = ann.options.find(o => o.key === optionKey);
+            if (opt) {
+                opt.votes += 1;
+                renderAnnouncements();
+                showToast(`Voto registrado: ${opt.label}`);
+            }
+        }
+
+        function renderAnnouncements() {
+            const c = coursesDB[currentSubjectId];
+            const feed = document.getElementById('announcements-feed');
+
+            const noticesCount = c.announcements.filter(a => a.type === 'notice').length;
+            const pollsCount = c.announcements.filter(a => a.type === 'poll').length;
+
+            // Actualizar contadores en píldoras
+            const btnAll = document.querySelector('[data-ann-filter="all"]');
+            const btnNotice = document.querySelector('[data-ann-filter="notice"]');
+            const btnPoll = document.querySelector('[data-ann-filter="poll"]');
+            if (btnAll) btnAll.textContent = `TODOS (${c.announcements.length})`;
+            if (btnNotice) btnNotice.textContent = `AVISOS (${noticesCount})`;
+            if (btnPoll) btnPoll.textContent = `• VOTACIONES (${pollsCount})`;
+
+            const items = c.announcements.filter(a => currentAnnFilter === 'all' || a.type === currentAnnFilter);
+
+            feed.innerHTML = items.map(item => {
+                if (item.type === 'poll') {
+                    const totalVotes = item.options.reduce((sum, o) => sum + o.votes, 0);
+                    const isOpen = item.status === 'open';
+                    return `
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-start">
+                            <div class="sm:col-span-1 flex sm:flex-col items-center gap-2 pt-1">
+                                <span class="font-mono text-xs px-2 py-1 rounded border ${isOpen ? 'border-accent text-accent bg-accent-soft' : 'border-strong text-secondary bg-elevated'} font-semibold">${item.num}</span>
+                            </div>
+                            <article class="sm:col-span-11 swiss-card rounded-lg p-5 sm:p-6 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                                    <span class="text-secondary uppercase tracking-wider">${item.num} · ${isOpen ? 'CONSULTA ACTIVA' : 'CONSULTA CERRADA'}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded border ${isOpen ? 'border-accent text-accent bg-accent-soft' : 'border-subtle text-muted bg-elevated'} font-semibold">${isOpen ? 'ABIERTA' : 'CERRADA'}</span>
+                                        <span class="text-muted">${item.date}</span>
+                                        <button onclick="showToast('Admin: Editando votación ${item.num}')" class="admin-only px-2 py-0.5 rounded border border-accent text-accent">EDITAR</button>
+                                    </div>
+                                </div>
+
+                                <h3 class="font-display text-xl sm:text-2xl font-bold text-primary tracking-tight">${item.title}</h3>
+
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between font-mono text-[10px] text-muted">
+                                        <span>${item.subtitle}</span>
+                                        <span class="text-primary font-semibold">${totalVotes} VOTOS TOTALES</span>
+                                    </div>
+
+                                    <div class="space-y-2.5">
+                                        ${item.options.map(opt => {
+                                            const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
+                                            return `
+                                                <button ${isOpen ? `onclick="voteInPoll('${item.id}', '${opt.key}')"` : 'disabled'} class="w-full text-left p-3.5 rounded-md bg-main border border-subtle ${isOpen ? 'hover:border-accent cursor-pointer' : 'cursor-default'} transition-colors space-y-2">
+                                                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                                                        <span class="font-medium text-primary"><span class="font-mono text-accent mr-1.5">${opt.key}.</span>${opt.label}</span>
+                                                        <span class="font-mono text-[11px] text-secondary">${opt.votes} votos · <strong class="text-primary">${pct}%</strong></span>
+                                                    </div>
+                                                    <div class="w-full h-1.5 rounded-full bg-elevated overflow-hidden">
+                                                        <div class="h-full bg-accent transition-all duration-500" style="width: ${pct}%"></div>
+                                                    </div>
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-start">
+                            <div class="sm:col-span-1 flex sm:flex-col items-center gap-2 pt-1">
+                                <span class="font-mono text-xs px-2 py-1 rounded border border-strong text-primary bg-surface font-semibold">${item.num}</span>
+                            </div>
+                            <article class="sm:col-span-11 swiss-card rounded-lg p-5 sm:p-7 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                                    <span class="text-accent uppercase tracking-wider">${item.num} · COMUNICADO OFICIAL</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-muted">${item.date}</span>
+                                        <button onclick="showToast('Admin: Editando comunicado')" class="admin-only px-2 py-0.5 rounded border border-accent text-accent">EDITAR</button>
+                                    </div>
+                                </div>
+                                <h3 class="font-display text-xl sm:text-2xl font-bold text-primary tracking-tight">${item.title}</h3>
+                                <div class="space-y-3 text-sm sm:text-[15px] text-secondary leading-relaxed max-w-3xl">
+                                    ${item.paragraphs.map(p => `<p>${p}</p>`).join('')}
+                                </div>
+                            </article>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        /* ===================================================================
+           RENDERIZADO: MATERIALES (pages/[subjectId]/materials.vue)
+        =================================================================== */
+        function selectUnit(unitId) {
+            currentUnitId = unitId;
+            renderMaterials();
+        }
+
+        function renderMaterials() {
+            const c = coursesDB[currentSubjectId];
+            const sidebar = document.getElementById('units-sidebar');
+            const grid = document.getElementById('materials-grid');
+            const query = (document.getElementById('materials-search')?.value || '').trim().toLowerCase();
+
+            document.getElementById('units-count').textContent = `${c.units.length} SEC`;
+
+            // Sidebar de unidades
+            sidebar.innerHTML = c.units.map(u => {
+                const active = u.id === currentUnitId;
+                return `
+                    <button onclick="selectUnit('${u.id}')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-left transition-all ${u.indent ? 'pl-6' : ''} ${active ? 'bg-accent font-semibold' : 'hover:bg-elevated text-secondary hover:text-primary'}">
+                        <span class="flex items-center gap-2 min-w-0 text-xs truncate">
+                            <span class="font-mono text-[10px] ${active ? 'opacity-90' : 'text-muted'}">${u.code}</span>
+                            <span class="truncate">${u.title}</span>
+                        </span>
+                        <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-black/20' : 'bg-elevated text-muted'}">${u.resources.length}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const activeUnit = c.units.find(u => u.id === currentUnitId) || c.units[0];
+            const resources = query
+                ? c.units.flatMap(u => u.resources).filter(r => r.title.toLowerCase().includes(query) || r.desc.toLowerCase().includes(query))
+                : activeUnit.resources;
+
+            document.getElementById('active-unit-code').textContent = query ? 'ALL' : activeUnit.code;
+            document.getElementById('active-unit-title').textContent = query ? `Resultados para "${query}"` : activeUnit.title;
+            document.getElementById('active-unit-files-count').textContent = `${String(resources.length).padStart(2, '0')} ARCHIVOS`;
+
+            if (resources.length === 0) {
+                grid.innerHTML = `<div class="md:col-span-2 py-10 text-center border border-dashed border-strong rounded-lg font-mono text-xs text-muted">Sin archivos que coincidan con el filtro.</div>`;
+                return;
+            }
+
+            grid.innerHTML = resources.map(r => `
+                <div class="swiss-card swiss-card-interactive rounded-lg p-5 flex flex-col justify-between gap-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                            <span class="text-muted"><strong class="text-primary">${r.code}</strong> · ${r.kind}</span>
+                            <span class="px-2 py-0.5 rounded bg-elevated border border-subtle text-accent font-semibold">${r.badge}</span>
+                        </div>
+                        <h4 class="font-display text-lg font-bold text-primary leading-snug">${r.title}</h4>
+                        <p class="text-xs text-secondary leading-relaxed">${r.desc}</p>
+                    </div>
+                    <div class="pt-3 border-t border-subtle flex items-center justify-between gap-2">
+                        <button onclick="showToast('Abriendo recurso: ${r.title.replace(/'/g, "\\'")}')" class="font-mono text-[11px] font-semibold text-accent hover:underline">
+                            ABRIR RECURSO ↗
+                        </button>
+                        <button onclick="showToast('Admin: Editando recurso ${r.code}')" class="admin-only px-2 py-0.5 rounded border border-accent font-mono text-[10px] text-accent">
+                            EDITAR
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ===================================================================
+           RENDERIZADO: HORARIO (pages/[subjectId]/schedule.vue)
+        =================================================================== */
+        function renderSchedule() {
+            const c = coursesDB[currentSubjectId];
+            const strip = document.getElementById('weekly-strip');
+            const extraGrid = document.getElementById('extra-sessions-grid');
+
+            strip.innerHTML = c.weeklySchedule.map(col => `
+                <div class="p-4 flex flex-col min-h-[190px] ${col.isToday ? 'bg-accent-soft' : ''}">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-subtle font-mono text-[10px]">
+                        <span class="font-semibold ${col.isToday ? 'text-accent' : 'text-primary'}">${col.day}</span>
+                        ${col.isToday ? '<span class="px-1.5 py-0.5 rounded bg-accent font-bold">HOY</span>' : ''}
+                        ${col.blocks.length > 0 ? `<span class="text-muted">0${col.blocks.length}</span>` : ''}
+                    </div>
+
+                    ${col.isWeekend
+                        ? `<div class="flex-1 flex items-center justify-center font-mono text-[10px] text-muted text-center tracking-wider">FIN DE SEMANA<br>LIBRE</div>`
+                        : col.blocks.length === 0
+                            ? `<div class="flex-1 flex items-center justify-center font-mono text-xs text-muted">—</div>`
+                            : col.blocks.map(b => `
+                                <div class="p-3 rounded-md bg-main border-l-2 border-accent border-y border-r border-subtle space-y-2.5">
+                                    <div class="font-mono text-[11px] font-semibold text-accent">${b.time}</div>
+                                    <div class="font-display text-sm font-bold text-primary leading-snug">${b.title}</div>
+                                    <div class="font-mono text-[10px] text-secondary">${b.room}</div>
+                                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                        <button onclick="showToast('Descargando evento .ICS')" class="py-1 rounded bg-surface hover:bg-elevated border border-subtle font-mono text-[10px] text-primary transition-colors">.ICS</button>
+                                        <button onclick="showToast('Abriendo Google Calendar')" class="py-1 rounded bg-surface hover:bg-elevated border border-subtle font-mono text-[10px] text-primary transition-colors">GCAL</button>
+                                    </div>
+                                    <button onclick="showToast('Admin: Editando bloque horario')" class="admin-only w-full justify-center py-1 rounded border border-accent font-mono text-[10px] text-accent">EDITAR BLOQUE</button>
+                                </div>
+                            `).join('')
+                    }
+                </div>
+            `).join('');
+
+            document.getElementById('extra-sessions-count').textContent = `${String(c.extraSessions.length).padStart(2, '0')} PROGRAMADAS`;
+
+            extraGrid.innerHTML = c.extraSessions.map(ex => `
+                <div class="swiss-card swiss-card-interactive rounded-lg p-5 flex items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 font-mono text-[10px]">
+                            <span class="px-2 py-0.5 rounded bg-accent-soft text-accent font-semibold">${ex.tag}</span>
+                            <span class="text-muted">${ex.date}</span>
+                        </div>
+                        <h4 class="font-display text-base font-bold text-primary">${ex.title}</h4>
+                        <div class="font-mono text-xs text-secondary">${ex.room}</div>
+                    </div>
+                    <div class="flex flex-col gap-1.5 shrink-0">
+                        <button onclick="showToast('Añadido a calendario: ${ex.title}')" class="px-3 py-1.5 rounded bg-elevated hover:border-accent border border-subtle font-mono text-[10px] text-primary">.ICS ↓</button>
+                        <button onclick="showToast('Admin: Editando sesión extraordinaria')" class="admin-only justify-center px-3 py-1 rounded border border-accent font-mono text-[10px] text-accent">EDITAR</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* ===================================================================
+           LOGIN Y MODO ADMIN (/login + /admin)
+        =================================================================== */
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            setAdminMode(true);
+            navigateTo('home');
+            showToast('Autenticado como TA (Diego Álvarez) — Modo Admin activo');
+        }
+
+        function setAdminMode(enabled) {
+            isAdmin = enabled;
+            document.body.classList.toggle('is-admin', isAdmin);
+            const dot = document.getElementById('admin-dot');
+            const label = document.getElementById('admin-btn-text');
+            if (dot && label) {
+                dot.style.backgroundColor = isAdmin ? 'var(--accent-hex)' : 'var(--text-muted)';
+                label.textContent = isAdmin ? 'MODO ADMIN' : 'VISTA ESTUDIANTE';
+            }
+        }
+
+        function toggleAdminMode() {
+            setAdminMode(!isAdmin);
+            showToast(isAdmin ? 'Previsualización /admin activada' : 'Volviendo a vista de estudiante');
+        }
+
+        /* ===================================================================
+           TEMA CLARO / OSCURO (CERÁMICA & BERMELLÓN)
+        =================================================================== */
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            const isDark = currentTheme === 'dark';
+
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.innerHTML = isDark
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+            }
+
+            showToast(isDark ? 'Tema: Cerámica Oscura & Bermellón' : 'Tema: Cerámica Clara & Bermellón');
+        }
+
+        /* ===================================================================
+           COMMAND PALETTE (Ctrl+K / ⌘K)
+        =================================================================== */
+        const paletteCommands = [
+            { title: 'Directorio de Asignaturas (/)', desc: 'pages/index.vue', tag: 'ROUTE', action: () => navigateTo('home') },
+            { title: 'EIN123_A — Estructuras de Datos (Anuncios)', desc: '/EIN123_A', tag: 'CURSO', action: () => openSubject('EIN123_A', 'announcements') },
+            { title: 'EIN123_A — Materiales de Estudio', desc: '/EIN123_A/materials', tag: 'CURSO', action: () => openSubject('EIN123_A', 'materials') },
+            { title: 'EIN123_A — Cinta Horaria Semanal', desc: '/EIN123_A/schedule', tag: 'CURSO', action: () => openSubject('EIN123_A', 'schedule') },
+            { title: 'EIN112_A — Programación', desc: '/EIN112_A', tag: 'CURSO', action: () => openSubject('EIN112_A', 'announcements') },
+            { title: 'Portal de Ayudantes (/login)', desc: 'pages/login.vue', tag: 'AUTH', action: () => navigateTo('login') },
+            { title: 'Alternar Modo Admin (/admin)', desc: 'Mostrar/ocultar botones de edición inline', tag: 'ADMIN', action: () => toggleAdminMode() },
+            { title: 'Alternar Claro / Oscuro', desc: 'Cerámica Clara <-> Cerámica Oscura', tag: 'TEMA', action: () => toggleTheme() }
+        ];
+
+        function setupCommandPalette() {
+            const modal = document.getElementById('cmd-modal');
+            const input = document.getElementById('cmd-input');
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    modal.classList.contains('hidden') ? openCommandPalette() : closeCommandPalette();
+                } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeCommandPalette();
+                }
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeCommandPalette();
+            });
+
+            input.addEventListener('input', (e) => renderCommandList(e.target.value));
+        }
+
+        function openCommandPalette() {
+            const modal = document.getElementById('cmd-modal');
+            const dialog = document.getElementById('cmd-dialog');
+            const input = document.getElementById('cmd-input');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderCommandList('');
+
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                dialog.classList.remove('scale-95');
+            });
+
+            input.value = '';
+            setTimeout(() => input.focus(), 40);
+        }
+
+        function closeCommandPalette() {
+            const modal = document.getElementById('cmd-modal');
+            const dialog = document.getElementById('cmd-dialog');
+            modal.classList.add('opacity-0');
+            dialog.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 180);
+        }
+
+        function renderCommandList(query) {
+            const list = document.getElementById('cmd-list');
+            const q = query.trim().toLowerCase();
+            const filtered = paletteCommands.filter(c =>
+                c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q)
+            );
+
+            list.innerHTML = filtered.length === 0
+                ? `<div class="p-4 text-center font-mono text-xs text-muted">Sin resultados para "${query}"</div>`
+                : filtered.map((cmd, idx) => `
+                    <button data-idx="${idx}" class="w-full px-3 py-2.5 rounded-md hover:bg-elevated flex items-center justify-between gap-3 text-left transition-colors">
+                        <div>
+                            <div class="text-sm font-medium text-primary">${cmd.title}</div>
+                            <div class="font-mono text-[11px] text-secondary">${cmd.desc}</div>
+                        </div>
+                        <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-main border border-subtle text-accent">${cmd.tag}</span>
+                    </button>
+                `).join('');
+
+            list.querySelectorAll('button[data-idx]').forEach((btn, idx) => {
+                btn.onclick = () => {
+                    closeCommandPalette();
+                    filtered[idx].action();
+                };
+            });
+        }
+
+        /* Notificaciones Toast */
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto px-4 py-2.5 rounded-md bg-surface border border-strong shadow-xl font-mono text-xs text-primary flex items-center gap-2.5 transform translate-y-2 opacity-0 transition-all duration-300';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-accent shrink-0"></span><span>${msg}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+    </script>
+</body>
+</html>

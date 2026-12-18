@@ -34,56 +34,45 @@ const handleDownloadIcs = () => {
 </script>
 
 <template>
-  <!-- Variante Extraordinaria (Fila de Agenda con Fecha Puntual) -->
+  <!-- Variante Extraordinaria -->
   <article
     v-if="variant === 'extraordinary'"
     :data-id="session.id"
-    class="atelier-card atelier-card-terracotta p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    class="swiss-card swiss-card-interactive rounded-lg p-5 flex items-center justify-between gap-4"
   >
     <div class="space-y-1.5 min-w-0">
-      <div class="flex flex-wrap items-center gap-2">
-        <span
-          v-if="index"
-          class="font-tech text-[11px] font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--atelier-terracotta-soft)] text-[var(--atelier-terracotta)] border border-[var(--atelier-terracotta-border)]"
-        >
-          {{ index }}
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+        <span class="px-2 py-0.5 rounded bg-accent-soft text-accent font-semibold">
+          <template v-if="index">{{ index }} · </template>EXTRAORDINARIA
         </span>
-        <span class="atelier-tag text-[var(--atelier-terracotta)]">
-          SESIÓN EXTRAORDINARIA
+        <span v-if="session.date" class="text-muted">
+          {{ formatFullDate(session.date) }} · {{ session.startTime }} - {{ session.endTime }}
         </span>
-        <span v-if="session.date" class="font-tech text-xs text-toned">
-          // {{ formatFullDate(session.date) }}
+        <span v-else class="text-muted">
+          {{ session.startTime }} - {{ session.endTime }}
         </span>
       </div>
 
-      <h4 class="font-editorial text-lg sm:text-xl font-medium text-highlighted leading-snug">
+      <h4 class="font-display text-base font-bold text-highlighted leading-snug">
         {{ session.title }}
       </h4>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-tech text-toned min-w-0">
-        <span class="inline-flex items-center gap-1.5 font-semibold text-highlighted shrink-0">
-          <UIcon name="i-lucide-clock" class="size-3.5 text-muted" />
-          {{ session.startTime }} – {{ session.endTime }}
-        </span>
-        <span
-          v-if="session.location"
-          class="flex items-center gap-1.5 min-w-0 max-w-full"
-          :title="session.location"
-        >
-          <UIcon name="i-lucide-map-pin" class="size-3.5 text-muted shrink-0" />
-          <span class="truncate">{{ session.location }}</span>
-        </span>
+      <div
+        v-if="session.location"
+        class="font-mono text-xs text-secondary truncate"
+        :title="session.location"
+      >
+        {{ session.location }}
       </div>
     </div>
 
-    <!-- Acciones: Exportar a Calendario (Público) o Editar/Eliminar (Admin) -->
-    <div v-if="isAdmin" class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+    <!-- Acciones Admin -->
+    <div v-if="isAdmin" class="flex items-center gap-1 shrink-0">
       <UButton
         color="neutral"
         variant="ghost"
         icon="i-lucide-square-pen"
         size="sm"
-        class="min-w-[44px] min-h-[44px] justify-center"
         aria-label="Editar sesión"
         @click="emit('edit', session)"
       />
@@ -92,50 +81,45 @@ const handleDownloadIcs = () => {
         variant="ghost"
         icon="i-lucide-trash"
         size="sm"
-        class="min-w-[44px] min-h-[44px] justify-center"
         :loading="deleting"
         aria-label="Eliminar sesión"
         @click="emit('delete', session)"
       />
     </div>
 
-    <div v-else class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+    <!-- Acciones Estudiante -->
+    <div v-else class="flex flex-col gap-1.5 shrink-0">
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-[6px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] hover:border-[var(--atelier-cobalt)] hover:text-[var(--atelier-cobalt)] font-tech text-xs font-medium text-toned transition-colors cursor-pointer"
-        title="Descargar archivo .ics para tu calendario"
+        class="px-3 py-1.5 rounded bg-elevated hover:border-accent border border-subtle font-mono text-[10px] text-highlighted transition-colors cursor-pointer text-center"
+        title="Descargar archivo .ics"
         @click="handleDownloadIcs"
       >
-        <UIcon name="i-lucide-download" class="size-3.5" />
-        <span>.ICS</span>
+        .ICS ↓
       </button>
-
       <a
         :href="gcalUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-[6px] border border-[var(--atelier-border)] bg-[var(--atelier-surface)] hover:border-[var(--atelier-cobalt)] hover:text-[var(--atelier-cobalt)] font-tech text-xs font-medium text-toned transition-colors"
+        class="px-3 py-1.5 rounded bg-surface hover:border-accent border border-subtle font-mono text-[10px] text-secondary hover:text-highlighted transition-colors text-center"
         title="Añadir a Google Calendar"
       >
-        <UIcon name="i-lucide-calendar-plus" class="size-3.5" />
-        <span>GOOGLE CAL</span>
+        GCAL ↗
       </a>
     </div>
   </article>
 
-  <!-- Variante Bloque Semanal (Cinta Horaria / Kanban) -->
+  <!-- Variante Bloque Semanal (Cinta Horaria) -->
   <article
     v-else
     :data-id="session.id"
-    class="rounded-[6px] border border-[var(--atelier-border)] border-l-2 border-l-[var(--atelier-cobalt)] bg-[var(--atelier-surface)] p-3 flex flex-col justify-between gap-2.5 min-w-0 overflow-hidden"
+    class="p-3 rounded-md bg-main border-l-2 border-accent border-y border-r border-subtle space-y-2.5 min-w-0"
     :class="isAdmin ? 'cursor-grab active:cursor-grabbing' : ''"
   >
     <div class="space-y-1.5 min-w-0">
-      <!-- Rango horario en monoespaciado -->
       <div class="flex items-center justify-between gap-1 min-w-0">
-        <span class="inline-flex items-center gap-1 font-tech text-xs font-semibold text-highlighted truncate">
-          <UIcon name="i-lucide-clock" class="size-3 text-muted shrink-0" />
-          <span class="truncate">{{ session.startTime }} – {{ session.endTime }}</span>
+        <span class="font-mono text-[11px] font-semibold text-accent truncate">
+          {{ session.startTime }} - {{ session.endTime }}
         </span>
 
         <div v-if="isAdmin" class="flex items-center gap-0.5 shrink-0">
@@ -159,46 +143,40 @@ const handleDownloadIcs = () => {
         </div>
       </div>
 
-      <!-- Título del bloque -->
-      <h4 class="font-medium text-sm text-highlighted leading-snug break-words line-clamp-2">
+      <h4 class="font-display text-sm font-bold text-highlighted leading-snug break-words line-clamp-2">
         {{ session.title }}
       </h4>
 
-      <!-- Sala / Ubicación con tres puntos (…) -->
       <div
         v-if="session.location"
-        class="flex items-center gap-1 min-w-0 max-w-full font-tech text-[11px] text-muted"
+        class="font-mono text-[10px] text-secondary truncate"
         :title="session.location"
       >
-        <UIcon name="i-lucide-map-pin" class="size-3 text-muted shrink-0" />
-        <span class="truncate block min-w-0">{{ session.location }}</span>
+        {{ session.location }}
       </div>
     </div>
 
     <!-- Botones de Exportación a Calendario (Vista Estudiante) -->
     <div
       v-if="!isAdmin"
-      class="pt-2 border-t border-[var(--atelier-border-muted)] flex items-center justify-between gap-1.5"
+      class="grid grid-cols-2 gap-1.5 pt-1"
     >
       <button
         type="button"
-        class="flex-1 inline-flex items-center justify-center gap-1 min-h-[36px] px-2 rounded-[4px] border border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)]/40 hover:border-[var(--atelier-cobalt)] hover:text-[var(--atelier-cobalt)] font-tech text-[10px] font-medium text-toned transition-colors"
+        class="py-1 rounded bg-surface hover:bg-elevated hover:border-accent border border-subtle font-mono text-[10px] text-highlighted transition-colors cursor-pointer"
         title="Descargar evento .ics"
         @click="handleDownloadIcs"
       >
-        <UIcon name="i-lucide-download" class="size-3" />
-        <span>.ICS</span>
+        .ICS
       </button>
-
       <a
         :href="gcalUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex-1 inline-flex items-center justify-center gap-1 min-h-[36px] px-2 rounded-[4px] border border-[var(--atelier-border)] bg-[var(--atelier-surface-muted)]/40 hover:border-[var(--atelier-cobalt)] hover:text-[var(--atelier-cobalt)] font-tech text-[10px] font-medium text-toned transition-colors"
+        class="py-1 rounded bg-surface hover:bg-elevated hover:border-accent border border-subtle font-mono text-[10px] text-highlighted transition-colors text-center"
         title="Abrir en Google Calendar"
       >
-        <UIcon name="i-lucide-calendar-plus" class="size-3" />
-        <span>GCAL</span>
+        GCAL
       </a>
     </div>
   </article>
